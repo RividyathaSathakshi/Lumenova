@@ -136,6 +136,7 @@ export type Profile = {
 
 export const auth = {
   me: () => request<Profile>('/auth/me'),
+  session: () => request<{ user: Profile | null }>('/auth/session'),
   register: (b: { email: string; password: string; display_name?: string; consent_health_data: boolean }) =>
     request<Profile>('/auth/register', { method: 'POST', json: b }),
   login: (b: { email: string; password: string }) => request<Profile>('/auth/login', { method: 'POST', json: b }),

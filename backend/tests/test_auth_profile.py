@@ -29,9 +29,11 @@ def test_register_login_logout_flow(client):
     cookie = r.headers["set-cookie"]
     assert "HttpOnly" in cookie and "SameSite=lax" in cookie
     assert client.get("/api/auth/me").json()["email"] == "ana@example.com"
+    assert client.get("/api/auth/session").json()["user"]["email"] == "ana@example.com"
     assert register(client).json()["error"]["code"] == "email_taken"
     assert client.post("/api/auth/logout").status_code == 204
     assert client.get("/api/auth/me").status_code == 401
+    assert client.get("/api/auth/session").json() == {"user": None}
     wrong = client.post("/api/auth/login", json={"email": "ana@example.com", "password": "wrong password!"})
     assert wrong.status_code == 401 and wrong.json()["error"]["code"] == "invalid_credentials"
     assert client.post("/api/auth/login", json={"email": "ANA@example.com", "password": "correct horse battery"}).status_code == 200

@@ -1,82 +1,135 @@
 # Lumenova
 
-A clearer way to understand your health. Lumenova is a mobile first web app that gives simple, AI assisted
-insights from urine and ovulation (LH) test strips using a phone camera. Records stay in the browser.
+A women's health screening and wellness prototype that reads urine test strips (glucose and ketone pads by
+camera) and LH ovulation strips (T and C lines) from a phone photo, and helps people track results,
+cycles and lifestyle.
 
-> Not a diagnosis. Lumenova offers general information only and never prescribes medicines or treatments.
-> Please consult a healthcare professional.
+> **Not a diagnostic tool.** Lumenova is not clinically validated, does not diagnose conditions and never
+> prescribes treatment. Detection confidence is not medical accuracy. Please consult a healthcare professional.
 
-## Features
+## Architecture
 
-| Area | What it does |
+```
+Browser (React + Vite + TypeScript + Tailwind)
+   │  camera / upload, quality checks, Culori colour matching (CIELAB, CIEDE2000), OPK line measurement
+   ▼
+frontend container: nginx ── serves the app, proxies /api ──▶ backend container: FastAPI
+                                                               │  auth, records, journal, analysis, chat,
+                                                               │  comparison, Swagger UI at /api/docs
+                                                               ├──▶ Roboflow hosted inference (YOLO26s, lumenova-strips/1)
+                                                               ├──▶ Google Gemini (explanations, chatbot)
+                                                               └──▶ db container: PostgreSQL (persistent volume)
+```
+
+There is no separate ML container: inference runs on Roboflow's hosted API and no local weights are
+bundled, so the backend calls Roboflow directly. The model improvement scripts (`backend/ml`) run inside the
+backend image. No GPU is needed.
+
+### Urine pipeline
+
+1. Photo from the live camera (with a positioning frame) or an upload.
+2. On device checks for darkness, glare (clipped highlights) and blur (variance of the Laplacian).
+3. `POST /api/analysis/urine`: the backend validates and resizes the image, measures quality again, and sends
+   it to the Roboflow model. It returns the model's real boxes, labels and confidences, the model version, and
+   which parameters are supported (glucose, ketone) and unsupported (the other eight, entered manually).
+4. In the browser, each detected pad's centre is sampled, glare and the darkest 10% are dropped, the median
+   colour is converted to CIELAB with **Culori**, and the nearest level in the reference chart is chosen by
+   CIEDE2000, with the runner up distance shown. Charts are configured in `src/lib/charts.ts`; the only chart
+   included is **illustrative and unvalidated**, and every result says so.
+5. Results show measured values, manual entries separately, method, image quality, limitations, a graph of your
+   history directly below, an optional manual correction, and an optional **separate** Gemini explanation that
+   is checked so it cannot add values that were not measured.
+
+## Run with Docker (Windows PowerShell)
+
+Requirements: Docker Desktop with Compose v2.
+
+```powershell
+git clone https://github.com/RividyathaSathakshi/Lumenova.git
+cd Lumenova
+Copy-Item .env.example .env
+notepad .env        # set POSTGRES_PASSWORD, and ROBOFLOW_API_KEY / GEMINI_API_KEY if you have them
+
+docker compose config --quiet
+docker compose build
+docker compose up -d
+docker compose ps   # all three services should be "healthy"
+
+Invoke-RestMethod http://localhost:8080/api/health
+Start-Process http://localhost:8080          # the app
+Start-Process http://localhost:8080/api/docs # Swagger UI
+```
+
+Without API keys the app still runs: strip detection and AI features answer "not configured" instead of
+showing made up results, and everything else works.
+
+| Task | Command |
 | --- | --- |
-| Home | Interactive strip explorer (drag, rotate, zoom, tap pads and lines, illustrative scales; learning only), how it works, technology and privacy |
-| Dashboard | Start a urine or ovulation test, recent activity, trend preview, Ask Lumenova (real records only) |
-| Urine test | Guided preparation, live camera with positioning guide or upload, light, glare and blur checks, YOLO26s detection, CIELAB colour matching |
-| Ovulation test | Guided preparation, camera or upload, tap and drag C and T markers, T/C ratio, Low, Rising or Peak |
-| Manual entry | Record any of 10 urine pads or an ovulation result by hand; add hand readings to a camera scan |
-| Result page | What was detected, a graph of your saved history directly below, what it generally means, what to consider next, limitations and notes |
-| Insights & Trends | Chart.js trends for urine pads and the T/C ratio, 7 days, 30 days, 3 months or custom range, date wise history |
-| Health Calendar | Month view of periods, tests, symptoms, lifestyle logs and notes with add, edit and delete; cycle, period and fertile window estimates labelled as estimates |
-| Lifestyle | Log sleep, water, mood and stress, activity and symptoms; personal suggestions only from recorded data, each stating its basis; labelled general tips otherwise |
-| My Records | Search and filter, notes, detail view, delete, CSV and PDF export, clear all with confirmation |
-| Nearby Healthcare | Clinics, laboratories and pharmacies from OpenStreetMap on a Leaflet map, by location (on request) or area or PIN code |
-| Ask Lumenova | Gemini assisted chat in English, Kannada and Hindi with safety instructions |
-| Settings & Privacy | Data handling, connected services, model details, safety and terms |
+| Logs | `docker compose logs -f backend` |
+| Stop (keep data) | `docker compose down` |
+| Delete all data | `docker compose down -v` |
+| Rebuild after changes | `docker compose up -d --build` |
+| Docker Hub rate limit | add `NGINX_IMAGE=mirror.gcr.io/library/nginx:1.27-alpine` to `.env` |
+| Behind a TLS inspecting proxy | build with a secret: `docker compose build` reads an optional `extra_ca` secret, see `backend/Dockerfile` |
 
-## Pipeline
+### Environment variables
 
-```
-photo → quality check (on device) → YOLO26s on Roboflow finds the pads → CIEDE2000 colour match in CIELAB → result
-```
+| Name | Required | Purpose |
+| --- | --- | --- |
+| `POSTGRES_PASSWORD` | yes | Database password |
+| `ROBOFLOW_API_KEY` | for detection | Roboflow private key (server only) |
+| `ROBOFLOW_MODEL` | no | Model id, default `lumenova-strips/1` |
+| `GEMINI_API_KEY` | for AI | Google AI Studio key (server only) |
+| `GEMINI_MODEL` | no | Default `gemini-2.5-flash`; confirm against Google's current model list |
+| `SMTP_HOST`, `SMTP_FROM`, ... | for password reset | Without SMTP, reset requests say email is not configured |
+| `PUBLIC_URL`, `CORS_ORIGINS`, `COOKIE_SECURE` | production | Use https and `COOKIE_SECURE=true` |
 
-1. **Photo.** Taken with the live camera (rear camera, positioning frame) or uploaded. The browser resizes it and
-   checks brightness, clipped highlights (glare) and sharpness (variance of the Laplacian) before anything is sent.
-2. **Detection.** The JPEG is posted to `/.netlify/functions/detect`, which forwards it to Roboflow hosted inference
-   with `ROBOFLOW_API_KEY` held on the server. Model `ROBOFLOW_MODEL` (default `lumenova-strips/1`, a YOLO26s model
-   with classes `glucose`, `ketone`, `strip`; Roboflow reports mAP50 98.1% on validation), falling back to
-   `urine-test-strips-main/24`, and from `serverless.roboflow.com` to `detect.roboflow.com`.
-3. **Colour.** For each glucose and ketone pad, the most confident box is used, its centre 50% is averaged, and the
-   nearest reference colour is chosen with CIEDE2000 using [culori](https://culorijs.org).
-4. **Result.** Readings are saved to `localStorage` (`lumenova.records.v2`; older `lumenova.history.v1` scans are
-   migrated automatically).
+Secrets live only in `.env` (ignored by git and `.dockerignore`) and are passed to containers at runtime.
 
-Ovulation analysis runs entirely on the device: darkness is the mean of `1 − luminance` around each marker and
-`R = T / C` gives Low (below 0.8), Rising (0.8 to 1.0) or Peak (1.0 or above). These cut offs are not clinically
-validated.
+## Develop without Docker (PowerShell)
 
-Detection confidence only says how sure the model is that it found a pad. It is not medical accuracy.
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+python -m pytest                       # 29 tests
+$env:DATABASE_URL = "sqlite:///./lumenova.db"
+uvicorn app.main:app --reload          # http://localhost:8000/api/docs
 
-## Stack
-
-React 18, TypeScript, Vite, Tailwind CSS, Motion (`motion/react`), Lucide icons, Chart.js with react-chartjs-2,
-Leaflet with react-leaflet, jsPDF, culori, Netlify Functions. Typeface: Plus Jakarta Sans.
-
-Motion respects `prefers-reduced-motion`: `MotionConfig` skips all animations when the user asks for reduced motion.
-
-## Develop
-
-```bash
+# second terminal, repository root
 npm install
-cp .env.example .env     # add ROBOFLOW_API_KEY and GEMINI_API_KEY
-npx netlify dev          # app and functions on http://localhost:8888
+npm run dev                            # http://localhost:5173, /api proxied to :8000
 ```
 
-`npm run dev` runs the frontend alone. Without the functions, strip analysis and Ask Lumenova show a clear
-"not connected" message, never made up results. A clearly labelled sample strip (not saved) can still be tried.
+## API
 
-## Deploy
+Swagger UI: `/api/docs`. Main groups: `/api/health`, `/api/images/quality`, `/api/analysis/{urine,opk,explain}`,
+`/api/auth/{register,login,logout,session,me,forgot,reset}`, `/api/profile` (+ `/export`, delete),
+`/api/records`, `/api/journal`, `/api/calendar`, `/api/lifestyle/weekly`, `/api/chat`, `/api/comparisons`.
 
-**Netlify (full app).** `netlify.toml` sets the build (`npm run build`), publish folder (`dist`), functions folder
-(`netlify/functions`) and SPA redirect. Set `ROBOFLOW_API_KEY` and `GEMINI_API_KEY` in the site's environment
-variables. Optional: `ROBOFLOW_MODEL`, `GEMINI_MODEL` (default `gemini-2.5-flash`), `ALLOWED_ORIGIN`.
+Security: scrypt password hashes, opaque session tokens in an HttpOnly SameSite cookie, a required
+`X-Requested-With` header on state changing requests, rate limits on auth and AI endpoints, per user data
+isolation, one JSON error shape, and access logs without bodies, query strings or emails.
 
-**GitHub Pages (static).** `.github/workflows/pages.yml` publishes on push to `main` once Pages is set to
-"GitHub Actions". Pages cannot run functions; set the repository variable `API_BASE` to a Netlify site URL to
-enable strip analysis and Ask Lumenova there.
+## Data and privacy
 
-## Privacy
+- **Guests**: records and journal stay in this browser (localStorage); strip photos in IndexedDB.
+- **Signed in with consent**: records and journal are stored in the account (Postgres) and can be exported or
+  deleted. Photos are uploaded only if "store strip photos" is turned on; turning it off deletes them.
+- Local data does not sync automatically; signed in users can upload what was saved before signing in.
+- Gemini only receives the measured values shown on a result, or records you explicitly choose to share.
+- Nearby healthcare uses OpenStreetMap (Nominatim, Overpass); listings and hours are as listed there.
+- Users' personal photos are never sent to Roboflow datasets or used for training.
 
-Records live only in the browser that created them and do not sync between devices. Urine strip photos are sent to
-Roboflow when analysed, chat messages (and readings only if the user opts in) go to Google Gemini, and nearby
-searches go to OpenStreetMap Nominatim and Overpass.
+## Model improvement
+
+See [`backend/ml/README.md`](backend/ml/README.md): dataset QC, duplicate and leakage checks, held out test
+evaluation (precision, recall, F1, mAP50, mAP50-95), comparison against the active model on the same test set,
+approval by a named person, activation and rollback. Nothing deploys automatically.
+
+## Static hosting
+
+`.github/workflows/pages.yml` publishes the frontend alone to GitHub Pages. Without a backend the app runs in
+local only mode and says which features are unavailable. Set the repository variable `API_BASE` to a deployed
+backend URL to connect it (the backend's `CORS_ORIGINS` and `COOKIE_SECURE` must allow that origin).

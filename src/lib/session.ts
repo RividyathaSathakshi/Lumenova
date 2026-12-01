@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { auth, ApiError, type Profile } from './api';
+import { auth, type Profile } from './api';
 
 /**
  * Who is using the app:
@@ -38,9 +38,10 @@ export function useSession() {
 
 export async function loadSession() {
   try {
-    setSession({ status: 'user', user: await auth.me() });
-  } catch (e) {
-    setSession(e instanceof ApiError && e.status === 401 ? { status: 'guest' } : { status: 'unavailable' });
+    const { user } = await auth.session();
+    setSession(user ? { status: 'user', user } : { status: 'guest' });
+  } catch {
+    setSession({ status: 'unavailable' });
   }
 }
 

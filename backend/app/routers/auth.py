@@ -13,6 +13,7 @@ from ..security import (
     COOKIE,
     _aware,
     current_user,
+    optional_user,
     end_session,
     hash_password,
     rate_limit,
@@ -74,6 +75,11 @@ def logout(response: Response, db: Session = Depends(get_db), lumenova_session: 
     end_session(db, response, lumenova_session)
     response.status_code = 204
     return response
+
+
+@router.get("/session", summary="The signed in user, or null for guests (always 200)")
+def session(user: User | None = Depends(optional_user)):
+    return {"user": profile(user).model_dump(mode="json") if user else None}
 
 
 @router.get("/me", response_model=ProfileOut)
