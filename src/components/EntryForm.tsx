@@ -19,16 +19,17 @@ function Scale({ label, value, onChange, low, high }: { label: string; value: nu
     <fieldset>
       <legend className="label">{label}</legend>
       <div className="flex items-center gap-2">
-        <span className="w-14 text-right text-[11px] text-ink-4">{low}</span>
+        <span className="hidden w-14 text-right text-[11px] text-ink-4 sm:inline">{low}</span>
         <div role="radiogroup" aria-label={label} className="flex flex-1 gap-1.5">
           {[1, 2, 3, 4, 5].map((n) => (
-            <button key={n} type="button" role="radio" aria-checked={value === n} aria-pressed={value === n} className="chip flex-1 justify-center" onClick={() => onChange(n)}>
+            <button key={n} type="button" role="radio" aria-checked={value === n} aria-pressed={value === n} className="chip min-w-0 flex-1 justify-center px-0" onClick={() => onChange(n)}>
               {n}
             </button>
           ))}
         </div>
-        <span className="w-14 text-[11px] text-ink-4">{high}</span>
+        <span className="hidden w-14 text-[11px] text-ink-4 sm:inline">{high}</span>
       </div>
+      <p className="mt-1 text-[11px] text-ink-4 sm:hidden">1 = {low.toLowerCase()}, 5 = {high.toLowerCase()}</p>
     </fieldset>
   );
 }
