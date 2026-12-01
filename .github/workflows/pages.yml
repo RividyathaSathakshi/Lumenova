@@ -21,22 +21,29 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: npm
+ Optional: full URL of a hosted detect function (e.g. on Netlify).
+node-version: 22
+ Optional: full URL of a hosted detect function (e.g. on Netlify).
+cache: npm
       - run: npm ci
       - name: Build
         run: npm run build
         env:
-          # Served from https://<user>.github.io/<repo>/
-          BASE_PATH: /${{ github.event.repository.name }}/
-          # Optional: full URL of a hosted detect function (e.g. on Netlify).
-          VITE_DETECT_URL: ${{ vars.DETECT_URL }}
+ Optional: full URL of a hosted detect function (e.g. on Netlify).
+# Served from https://<user>.github.io/<repo>/
+ Optional: full URL of a hosted detect function (e.g. on Netlify).
+BASE_PATH: /${{ github.event.repository.name }}/
+ Optional: full URL of a hosted detect function (e.g. on Netlify).
+# Optional: full URL of a hosted detect function (e.g. on Netlify).
+ Optional: full URL of a hosted detect function (e.g. on Netlify).
+VITE_DETECT_URL: ${{ vars.DETECT_URL }}
       - name: SPA fallback
         run: cp dist/index.html dist/404.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+ Optional: full URL of a hosted detect function (e.g. on Netlify).
+path: dist
 
   deploy:
     needs: build
