@@ -1,5 +1,4 @@
 import { useId } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
 
 const URINE_PADS = ['#F3E7B8', '#E7D9A3', '#F4C9A6', '#E9C46A', '#F2D8C9', '#9DD4C9', '#F1E6D8', '#E8DCC4', '#D4D9A7', '#7FCBC4'];
 
@@ -79,60 +78,5 @@ export function OvulationStripArt({
       <text x="279.5" y="78" textAnchor="middle" fontSize="11" fontWeight="700" fill="#6E7773">C</text>
       <rect x="364" y="40" width="44" height="16" rx="8" fill="#DCEBDD" />
     </svg>
-  );
-}
-
-function Floating({ children, delay = 0, distance = 8, className = '' }: { children: React.ReactNode; delay?: number; distance?: number; className?: string }) {
-  const reduce = useReducedMotion();
-  return (
-    <motion.div
-      className={className}
-      animate={reduce ? undefined : { y: [0, -distance, 0] }}
-      transition={reduce ? undefined : { duration: 6, repeat: Infinity, ease: 'easeInOut', delay }}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-/** Hero composition: both strips on soft cards with reading chips. */
-export function HeroVisual() {
-  return (
-    <div className="relative mx-auto w-full max-w-xl" aria-hidden>
-      <div className="absolute inset-x-6 inset-y-8 rounded-[3rem] bg-[radial-gradient(60%_60%_at_50%_40%,#EAE5F7_0%,rgba(234,229,247,0)_70%)]" />
-      <div className="relative flex flex-col gap-5 py-6">
-        <motion.div
-          initial={{ opacity: 0, x: -24 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <Floating>
-            <div className="card p-4 sm:p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-ink-3">Urine strip</span>
-                <span className="rounded-full bg-sage-100 px-2.5 py-1 text-[11px] font-semibold text-sage-700">Glucose · Negative</span>
-              </div>
-              <UrineStripArt className="mt-3 w-full" />
-            </div>
-          </Floating>
-        </motion.div>
-        <motion.div
-          className="sm:ml-12"
-          initial={{ opacity: 0, x: 24 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <Floating delay={1.2} distance={10}>
-            <div className="card p-4 sm:p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-ink-3">Ovulation strip</span>
-                <span className="rounded-full bg-lavender-100 px-2.5 py-1 text-[11px] font-semibold text-lavender-700">T/C · Rising</span>
-              </div>
-              <OvulationStripArt className="mt-3 w-full" />
-            </div>
-          </Floating>
-        </motion.div>
-      </div>
-    </div>
   );
 }

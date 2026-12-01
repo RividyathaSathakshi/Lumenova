@@ -194,3 +194,38 @@ export function nextStepFor(tone: Tone) {
       return 'Useful for tracking alongside your other readings.';
   }
 }
+
+/**
+ * Pad order on a common 10 parameter strip, from the handle end. Used by the
+ * homepage illustration only.
+ */
+export const STRIP_ORDER: UrineParamKey[] = [
+  'leukocytes',
+  'nitrite',
+  'urobilinogen',
+  'protein',
+  'ph',
+  'blood',
+  'sg',
+  'ketone',
+  'bilirubin',
+  'glucose',
+];
+
+/**
+ * Illustrative reference colours for learning on the homepage. They resemble
+ * typical charts but are not taken from any specific kit and must not be used
+ * to read a real strip.
+ */
+export const ILLUSTRATIVE_SCALES: Record<UrineParamKey, string[]> = {
+  leukocytes: ['#F3EFD6', '#E8DCD5', '#D9C3D2', '#BFA0C2', '#8E6BA3'],
+  nitrite: ['#FBF5EE', '#F2C6CF'],
+  urobilinogen: ['#F6D5B8', '#F3BFA6', '#EFA996', '#E89283', '#DD7A72'],
+  protein: ['#E5E87A', '#D4E07F', '#BFD88C', '#9CC99A', '#7DB7A1', '#5E9F9C'],
+  ph: ['#F09A5B', '#F3B45C', '#E5C24F', '#BFC24A', '#93B34E', '#5E9E62', '#2F7E77'],
+  blood: ['#F2D27A', '#D9C96C', '#B6B95D', '#8AA453', '#4F7B44'],
+  sg: ['#1F5C63', '#3A6E5C', '#5F7E50', '#81894A', '#A09447', '#B79A45', '#C9A040'],
+  ketone: ['#F2D8C9', '#E9B9B0', '#D98C93', '#B85A73', '#7E2E52'],
+  bilirubin: ['#F4EDD9', '#EAD8C3', '#DDC2AE', '#CBA898'],
+  glucose: ['#7FCBC4', '#8FC9A0', '#8DB36B', '#8A8F3F', '#6B5A2A'],
+};
