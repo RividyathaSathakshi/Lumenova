@@ -3,7 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUp, Bot, Languages, RotateCcw, ShieldCheck, User } from 'lucide-react';
 import { Notice, PageHeader, Segmented } from '../components/ui';
-import { ask, NotConnectedError, type ChatMessage, type Language } from '../lib/api';
+import { ApiError, chat, NotConnectedError, type ChatMessage, type Language } from '../lib/api';
+import { syncsToAccount, useSession } from '../lib/session';
 import { getRecord, useRecords } from '../lib/records';
 import { recordPlainText } from '../lib/summary';
 import { formatDateTime } from '../lib/format';
@@ -118,6 +119,8 @@ export default function Ask() {
     listRef.current?.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [messages, pending]);
 
+  const session = useSession();
+  const account = syncsToAccount(session);
   const shared = linked ? [linked] : records.slice(0, 3);
   const context = share && shared.length ? shared.map(recordPlainText).join('\n') : undefined;
 
@@ -133,17 +136,23 @@ export default function Ask() {
     const ctrl = new AbortController();
     abort.current = ctrl;
     try {
-      const res = await ask(next, lang, context, ctrl.signal);
+      // Signed in: the server reads the selected records itself. Guest: a plain text summary.
+      const res = await chat(
+        account
+          ? { messages: next, language: lang, share_records: share, record_ids: share ? shared.map((r) => r.id) : [] }
+          : { messages: next, language: lang, share_records: !!context, context },
+        ctrl.signal,
+      );
       setMessages((m) => [...m, { role: 'model', text: res.reply }]);
     } catch (e) {
       if ((e as Error).name === 'AbortError') return;
-      if (e instanceof NotConnectedError) {
+      if (e instanceof NotConnectedError || (e instanceof ApiError && e.code === 'gemini_not_configured')) {
         setError({
-          text: 'Ask Lumenova is not connected on this site yet. It needs the Lumenova server function with a Gemini API key. Your question has not been answered by anyone, and no reply has been made up.',
+          text: 'Ask Lumenova is not connected on this site yet. It needs the Lumenova server with a Gemini API key. Your question has not been answered by anyone, and no reply has been made up.',
           notConnected: true,
         });
       } else {
-        setError({ text: 'Lumenova could not answer right now. Please check your connection and try again.' });
+        setError({ text: e instanceof ApiError ? e.message : 'Lumenova could not answer right now. Please check your connection and try again.' });
       }
     } finally {
       setPending(false);

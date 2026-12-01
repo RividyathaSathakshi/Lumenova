@@ -120,6 +120,8 @@ class Reading(Strict):
     confidence: float | None = Field(default=None, ge=0, le=1)
     sampleHex: str | None = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$")
     colour: ColourMatch | None = None
+    # The level the camera read, kept when a person corrects it.
+    corrected_from: str | None = Field(default=None, max_length=20)
 
 
 class Point(Strict):

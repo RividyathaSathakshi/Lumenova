@@ -7,7 +7,7 @@ import { clearRecords, storageAvailable, useRecords } from '../lib/records';
 import { clearJournal, useJournal } from '../lib/journal';
 import { exportJournalCsv } from '../lib/export';
 import { exportCsv } from '../lib/export';
-import { DETECT_URL } from '../lib/api';
+import { ServerStatus } from '../components/ServerStatus';
 
 function Block({ id, icon, title, children }: { id?: string; icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
@@ -104,10 +104,13 @@ export default function Settings() {
           </li>
         </ul>
         <p className="text-xs text-ink-3">
-          Ovulation photos and all colour analysis are processed on your phone. Server functions are expected at{' '}
-          <code className="rounded bg-lavender-50 px-1">{DETECT_URL.replace('/detect', '')}</code>; on hosts without them,
-          live strip analysis and Ask Lumenova show a not connected message instead of made up results.
+          Ovulation photos and pad colour matching (Culori, CIELAB and CIEDE2000) are processed on your device. Where a
+          service is not connected, Lumenova says so instead of showing made up results.
         </p>
+        <div className="rounded-2xl bg-lavender-50/70 p-4">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-4">Live status</p>
+          <ServerStatus />
+        </div>
       </Block>
 
       <Block icon={<Cpu size={18} aria-hidden />} title="How the analysis works">

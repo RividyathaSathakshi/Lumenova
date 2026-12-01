@@ -5,12 +5,13 @@ import { Link } from 'react-router-dom';
 import { EmptyState, PageHeader, Pill, SafetyNote } from '../components/ui';
 import { EntryForm } from '../components/EntryForm';
 import { Reveal } from '../components/Reveal';
+import { WeeklyCharts } from '../components/WeeklyCharts';
 import { useRecords } from '../lib/records';
 import { entrySummary, KIND_LABEL, useJournal, type EntryKind, type JournalEntry } from '../lib/journal';
 import { buildSuggestions, GENERAL_TIPS, type Suggestion } from '../lib/suggestions';
 import { formatDate } from '../lib/format';
 
-const LIFESTYLE_KINDS: EntryKind[] = ['sleep', 'hydration', 'mood', 'activity', 'symptom'];
+const LIFESTYLE_KINDS: EntryKind[] = ['sleep', 'hydration', 'mood', 'activity', 'symptom', 'note'];
 
 const AREA_ICON: Record<string, typeof Moon> = {
   Sleep: Moon,
@@ -101,6 +102,14 @@ export default function Lifestyle() {
           )}
         </section>
       </div>
+
+      <Reveal className="card card-pad">
+        <section aria-labelledby="weekly">
+          <h2 id="weekly" className="font-semibold">This week</h2>
+          <p className="muted mb-4">From your own logs. Days without an entry are left empty.</p>
+          <WeeklyCharts entries={entries} />
+        </section>
+      </Reveal>
 
       <Reveal>
         <section aria-labelledby="general" className="flex flex-col gap-4">

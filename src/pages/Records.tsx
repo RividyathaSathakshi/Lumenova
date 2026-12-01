@@ -3,13 +3,24 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronRight, Droplets, FileDown, FileSpreadsheet, FlaskConical, MonitorSmartphone, NotebookPen, Search, Trash } from 'lucide-react';
 import { ConfirmDialog, EmptyState, Notice, PageHeader, Pill, Segmented, ToneBadge } from '../components/ui';
-import { clearRecords, deleteRecord, useRecords, type LumenovaRecord } from '../lib/records';
+import { clearRecords, deleteRecord, useRecordImage, useRecords, type LumenovaRecord } from '../lib/records';
 import { recordPlainText, recordSummary, recordTitle } from '../lib/summary';
 import { formatDateTime } from '../lib/format';
 import { exportCsv, exportPdf } from '../lib/export';
 
 type TypeFilter = 'all' | 'urine' | 'ovulation';
 type MethodFilter = 'all' | 'camera' | 'manual';
+
+function Thumb({ r, Icon }: { r: LumenovaRecord; Icon: typeof FlaskConical }) {
+  const image = useRecordImage(r);
+  return image ? (
+    <img src={image} alt="" className="h-14 w-14 shrink-0 rounded-2xl object-cover" />
+  ) : (
+    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-lavender-50 text-lavender-600">
+      <Icon size={22} strokeWidth={1.75} aria-hidden />
+    </span>
+  );
+}
 
 export default function Records() {
   const records = useRecords();
@@ -139,13 +150,7 @@ export default function Records() {
                     className="card flex items-center gap-3 p-3 sm:gap-4 sm:p-4"
                   >
                     <Link to={`/results/${r.id}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl sm:gap-4" aria-label={`Open ${recordTitle(r)} from ${formatDateTime(r.createdAt)}`}>
-                      {r.image ? (
-                        <img src={r.image} alt="" className="h-14 w-14 shrink-0 rounded-2xl object-cover" />
-                      ) : (
-                        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-lavender-50 text-lavender-600">
-                          <Icon size={22} strokeWidth={1.75} aria-hidden />
-                        </span>
-                      )}
+                      <Thumb r={r} Icon={Icon} />
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-center gap-2">
                           <span className="text-sm font-semibold">{recordTitle(r)}</span>

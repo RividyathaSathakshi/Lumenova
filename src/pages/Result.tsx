@@ -17,7 +17,10 @@ import {
 import { ConfirmDialog, EmptyState, Notice, Pill, SafetyNote, SectionTitle, ToneBadge } from '../components/ui';
 import { DetectionOverlay } from '../components/scan/ScanParts';
 import { HistoryChart } from '../components/HistoryChart';
-import { deleteRecord, updateRecord, useRecords, type LumenovaRecord, type OvulationRecord, type UrineRecord } from '../lib/records';
+import { deleteRecord, updateRecord, useRecordImage, useRecords, type LumenovaRecord, type OvulationRecord, type UrineReading, type UrineRecord } from '../lib/records';
+import { getChart } from '../lib/charts';
+import { AiExplanation } from '../components/AiExplanation';
+import { toneFor } from '../lib/urine';
 import { formatDateTime } from '../lib/format';
 import { PARAM_BY_KEY, URINE_PARAMS, meaningFor, nextStepFor, type Tone } from '../lib/urine';
 import { OVULATION_INFO, PEAK_AT, RISING_AT } from '../lib/ovulation';
@@ -113,7 +116,10 @@ function UrineDetected({ r, isSample }: { r: UrineRecord; isSample: boolean }) {
                     Pad detection confidence {Math.round(x.confidence * 100)}%
                   </span>
                 )}
+                {x.corrected_from && <Pill className="bg-amber-50 text-amber-700">Corrected from {x.corrected_from}</Pill>}
               </div>
+              {x.colour && <ColourDetails c={x.colour} />}
+              {x.source === 'camera' && !isSample && <CorrectReading r={r} x={x} />}
             </motion.li>
           );
         })}
@@ -132,6 +138,65 @@ function UrineDetected({ r, isSample }: { r: UrineRecord; isSample: boolean }) {
         </div>
       )}
     </>
+  );
+}
+
+function ColourDetails({ c }: { c: NonNullable<UrineReading['colour']> }) {
+  const chart = getChart(c.chart_id);
+  const close = c.runner_up_delta_e !== null && c.runner_up_delta_e - c.delta_e < 2;
+  return (
+    <details className="mt-3 rounded-xl bg-lavender-50/60 px-3 py-2 text-xs text-ink-2">
+      <summary className="cursor-pointer font-semibold text-ink">How the colour was read</summary>
+      <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+        <dt className="text-ink-3">Chart</dt>
+        <dd>{chart.name}{!c.chart_validated && ' · illustrative, not validated'}</dd>
+        <dt className="text-ink-3">Colour difference</dt>
+        <dd>ΔE2000 {c.delta_e}{c.runner_up_delta_e !== null && ` (next closest ${c.runner_up_delta_e})`}</dd>
+        <dt className="text-ink-3">CIELAB</dt>
+        <dd>L {c.lab[0]} · a {c.lab[1]} · b {c.lab[2]}</dd>
+        <dt className="text-ink-3">Pixels used</dt>
+        <dd>{c.pixels_used} (glare and darkest 10% removed)</dd>
+      </dl>
+      {close && <p className="mt-2 text-amber-700">Two chart levels were almost equally close, so this reading is uncertain. Compare with your kit chart and correct it if needed.</p>}
+    </details>
+  );
+}
+
+function CorrectReading({ r, x }: { r: UrineRecord; x: UrineReading }) {
+  const [open, setOpen] = useState(false);
+  const levels = PARAM_BY_KEY[x.key].levels.map((l) => l.label);
+  if (!open)
+    return (
+      <button type="button" className="btn btn-ghost btn-sm mt-2 -ml-2" onClick={() => setOpen(true)}>
+        Correct this reading
+      </button>
+    );
+  return (
+    <div className="mt-3 rounded-xl border border-line p-3">
+      <p className="text-xs text-ink-3">Compare the pad with your kit chart and choose the level you see.</p>
+      <div role="radiogroup" aria-label={`Correct ${PARAM_BY_KEY[x.key].name}`} className="mt-2 flex flex-wrap gap-1.5">
+        {levels.map((l) => (
+          <button
+            key={l}
+            type="button"
+            role="radio"
+            aria-checked={l === x.level}
+            className="chip"
+            onClick={() => {
+              const readings = r.readings.map((y) =>
+                y.key === x.key
+                  ? { ...y, level: l, tone: toneFor(x.key, l), corrected_from: y.corrected_from ?? (l === y.level ? undefined : y.level) }
+                  : y,
+              );
+              updateRecord(r.id, { readings } as Partial<UrineRecord>);
+              setOpen(false);
+            }}
+          >
+            {l}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -195,12 +260,12 @@ function OvulationDetected({ r }: { r: OvulationRecord }) {
   );
 }
 
-function ResultImage({ r }: { r: LumenovaRecord }) {
-  if (!r.image) return null;
-  if (r.type === 'urine') return <DetectionOverlay src={r.image} boxes={r.boxes ?? []} alt="Your strip photo with detected pads outlined" />;
+function ResultImage({ r, image }: { r: LumenovaRecord; image?: string }) {
+  if (!image) return null;
+  if (r.type === 'urine') return <DetectionOverlay src={image} boxes={r.boxes ?? []} alt="Your strip photo with detected pads outlined" />;
   return (
     <div className="relative overflow-hidden rounded-3xl bg-ink/5">
-      <img src={r.image} alt="Your ovulation strip photo with the C and T markers" className="block w-full" />
+      <img src={image} alt="Your ovulation strip photo with the C and T markers" className="block w-full" />
       {r.marks &&
         (['c', 't'] as const).map((k, i) => (
           <motion.span
@@ -214,6 +279,36 @@ function ResultImage({ r }: { r: LumenovaRecord }) {
             {k.toUpperCase()}
           </motion.span>
         ))}
+    </div>
+  );
+}
+
+function MethodPanel({ r, isSample }: { r: LumenovaRecord; isSample: boolean }) {
+  const q = r.type === 'urine' ? r.quality : undefined;
+  return (
+    <div className="mt-4 rounded-2xl border border-line bg-white p-4 text-xs leading-relaxed text-ink-2">
+      <p className="font-semibold text-ink">How this result was produced</p>
+      {r.type === 'urine' && r.method === 'camera' ? (
+        <p className="mt-1">
+          Pads located by the {r.model ?? 'lumenova-strips'} YOLO26s model, colours read in the browser with Culori (CIELAB,
+          CIEDE2000). Only glucose and ketone are read by camera.
+        </p>
+      ) : r.type === 'ovulation' && r.method === 'camera' ? (
+        <p className="mt-1">Line darkness measured on this device where you placed the C and T markers.</p>
+      ) : (
+        <p className="mt-1">Entered by hand from the kit chart.</p>
+      )}
+      {q && (
+        <p className="mt-2">
+          Image quality: brightness {q.brightness}, sharpness {q.sharpness}
+          {q.issues.length ? ` · flagged: ${q.issues.join(', ')}` : ' · no issues found'}
+        </p>
+      )}
+      {r.type === 'urine' && r.method === 'camera' && !isSample && (
+        <Link to={`/compare/${r.id}`} className="btn btn-ghost btn-sm mt-2 -ml-2">
+          Compare computer vision and AI
+        </Link>
+      )}
     </div>
   );
 }
@@ -271,6 +366,7 @@ export default function Result() {
   const state = (location.state ?? {}) as { fresh?: boolean; storageFailed?: boolean; record?: LumenovaRecord };
   const isSample = id === 'sample';
   const record = isSample ? state.record : records.find((r) => r.id === id);
+  const image = useRecordImage(record);
   const [confirm, setConfirm] = useState(false);
   const [toast, setToast] = useState(!!state.fresh);
 
@@ -344,10 +440,11 @@ export default function Result() {
         <Notice kind="warning">Your browser storage is full or blocked, so this result could not be saved. Export or delete older records to free space.</Notice>
       )}
 
-      <div className={`grid gap-6 ${record.image ? 'lg:grid-cols-[1fr_1.35fr]' : ''}`}>
-        {record.image && (
+      <div className={`grid gap-6 ${image ? 'lg:grid-cols-[1fr_1.35fr]' : ''}`}>
+        {image && (
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }} className="lg:sticky lg:top-8 lg:self-start">
-            <ResultImage r={record} />
+            <ResultImage r={record} image={image} />
+            <MethodPanel r={record} isSample={isSample} />
           </motion.div>
         )}
 
@@ -397,6 +494,8 @@ export default function Result() {
               This is general information, not a diagnosis. Many everyday factors can change a strip reading.
             </p>
           </Section>
+
+          <AiExplanation record={record} isSample={isSample} />
 
           <Section index={3} title="What you can consider next" delay={0.16}>
             <p className="text-sm leading-relaxed text-ink-2">

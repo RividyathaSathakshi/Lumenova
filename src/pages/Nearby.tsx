@@ -7,6 +7,7 @@ import { CATEGORY_COLOUR, directionsUrl, findPlaces, geocode, osmUrl, type Coord
 const PlacesMap = lazy(() => import('../components/PlacesMap'));
 
 const CATS: { value: PlaceCategory; label: string }[] = [
+  { value: 'hospital', label: 'Hospitals' },
   { value: 'clinic', label: 'Clinics' },
   { value: 'lab', label: 'Diagnostic labs' },
   { value: 'pharmacy', label: 'Pharmacies' },
@@ -89,7 +90,7 @@ export default function Nearby() {
   const [error, setError] = useState('');
   const [area, setArea] = useState('');
   const [radius, setRadius] = useState<'2' | '5' | '10'>('5');
-  const [cats, setCats] = useState<Set<PlaceCategory>>(new Set(['clinic', 'lab', 'pharmacy']));
+  const [cats, setCats] = useState<Set<PlaceCategory>>(new Set(['hospital', 'clinic', 'lab', 'pharmacy']));
   const [active, setActive] = useState<string>();
   const abort = useRef<AbortController | null>(null);
 
@@ -165,7 +166,7 @@ export default function Nearby() {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader eyebrow="Nearby Healthcare" title="Find care near you">
-        Clinics, diagnostic laboratories and pharmacies from OpenStreetMap.
+        Hospitals, clinics, diagnostic laboratories and pharmacies from OpenStreetMap.
       </PageHeader>
 
       <div className="card card-pad flex flex-col gap-5">
