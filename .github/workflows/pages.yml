@@ -21,29 +21,22 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
- Optional: full URL of a hosted detect function (e.g. on Netlify).
-node-version: 22
- Optional: full URL of a hosted detect function (e.g. on Netlify).
-cache: npm
+          node-version: 22
+          cache: npm
       - run: npm ci
       - name: Build
         run: npm run build
         env:
- Optional: full URL of a hosted detect function (e.g. on Netlify).
-# Served from https://<user>.github.io/<repo>/
- Optional: full URL of a hosted detect function (e.g. on Netlify).
-BASE_PATH: /${{ github.event.repository.name }}/
- Optional: full URL of a hosted detect function (e.g. on Netlify).
-# Optional: full URL of a hosted detect function (e.g. on Netlify).
- Optional: full URL of a hosted detect function (e.g. on Netlify).
-VITE_DETECT_URL: ${{ vars.DETECT_URL }}
+          # Served from https://<user>.github.io/<repo>/
+          BASE_PATH: /${{ github.event.repository.name }}/
+          # Optional: base URL of a site running the Netlify Functions, e.g. https://lumenova.netlify.app
+          VITE_API_BASE: ${{ vars.API_BASE }}
       - name: SPA fallback
         run: cp dist/index.html dist/404.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
- Optional: full URL of a hosted detect function (e.g. on Netlify).
-path: dist
+          path: dist
 
   deploy:
     needs: build
