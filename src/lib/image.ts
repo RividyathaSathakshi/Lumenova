@@ -13,10 +13,12 @@ export function loadImage(file: Blob): Promise<HTMLImageElement> {
 }
 
 /** Draw the image into a canvas no larger than maxSide on its longest edge. */
-export function toCanvas(img: HTMLImageElement, maxSide: number) {
-  const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
-  const w = Math.max(1, Math.round(img.naturalWidth * scale));
-  const h = Math.max(1, Math.round(img.naturalHeight * scale));
+export function toCanvas(img: HTMLImageElement | HTMLCanvasElement, maxSide: number) {
+  const sw = img instanceof HTMLImageElement ? img.naturalWidth : img.width;
+  const sh = img instanceof HTMLImageElement ? img.naturalHeight : img.height;
+  const scale = Math.min(1, maxSide / Math.max(sw, sh));
+  const w = Math.max(1, Math.round(sw * scale));
+  const h = Math.max(1, Math.round(sh * scale));
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -111,4 +113,31 @@ export function darknessAt(ctx: CanvasRenderingContext2D, cx: number, cy: number
     sum += 1 - luminance([data[i], data[i + 1], data[i + 2]]);
   }
   return sum / (data.length / 4);
+}
+
+export type QualityIssue = 'dark' | 'bright' | 'blur';
+
+export const QUALITY_MESSAGES: Record<QualityIssue, string> = {
+  dark: 'The photo looks too dark. Move to daylight or a bright room and try again.',
+  bright: 'The photo looks washed out. Avoid direct flash or glare on the strip.',
+  blur: 'The photo looks blurry. Hold the phone steady and tap the screen to focus.',
+};
+
+export function assessQuality(canvas: HTMLCanvasElement): QualityIssue[] {
+  const q = photoQuality(canvas);
+  const issues: QualityIssue[] = [];
+  if (q.brightness < MIN_BRIGHTNESS) issues.push('dark');
+  if (q.brightness > 240) issues.push('bright');
+  if (q.sharpness < MIN_SHARPNESS) issues.push('blur');
+  return issues;
+}
+
+/** Downscaled JPEG data URL for storage. */
+export function snapshot(source: HTMLCanvasElement, maxSide = 480, quality = 0.72) {
+  const scale = Math.min(1, maxSide / Math.max(source.width, source.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(source.width * scale);
+  c.height = Math.round(source.height * scale);
+  c.getContext('2d')!.drawImage(source, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', quality);
 }

@@ -1,21 +1,26 @@
 import type { ReactNode } from 'react';
-import { useInView } from '../lib/useInView';
+import { motion } from 'motion/react';
 
-type Props = {
+export function Reveal({
+  children,
+  className,
+  delay = 0,
+  y = 16,
+}: {
   children: ReactNode;
   className?: string;
   delay?: number;
-};
-
-export function Reveal({ children, className = '', delay = 0 }: Props) {
-  const { ref, inView } = useInView<HTMLDivElement>();
+  y?: number;
+}) {
   return (
-    <div
-      ref={ref}
-      className={`reveal ${inView ? 'is-visible' : ''} ${className}`}
-      style={delay ? { transitionDelay: `${delay}ms` } : undefined}
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '0px 0px -10% 0px' }}
+      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
-    </div>
+    </motion.div>
   );
 }
