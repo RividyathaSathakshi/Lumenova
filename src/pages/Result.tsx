@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { ConfirmDialog, EmptyState, Notice, Pill, SafetyNote, SectionTitle, ToneBadge } from '../components/ui';
 import { DetectionOverlay } from '../components/scan/ScanParts';
+import { HistoryChart } from '../components/HistoryChart';
 import { deleteRecord, updateRecord, useRecords, type LumenovaRecord, type OvulationRecord, type UrineRecord } from '../lib/records';
 import { formatDateTime } from '../lib/format';
 import { PARAM_BY_KEY, URINE_PARAMS, meaningFor, nextStepFor, type Tone } from '../lib/urine';
@@ -354,6 +355,26 @@ export default function Result() {
           <Section index={1} title="What was detected" subtitle={record.type === 'urine' ? 'Readings from your strip' : 'Control and test lines'}>
             {record.type === 'urine' ? <UrineDetected r={record} isSample={isSample} /> : <OvulationDetected r={record} />}
           </Section>
+
+          {isSample ? (
+            <Notice title="Graph not shown for samples">
+              Graphs only use your own saved results. Sample and dataset photos are kept separate from your records.
+            </Notice>
+          ) : (
+            <motion.section
+              className="card card-pad flex flex-col gap-4"
+              aria-labelledby="graph-title"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.05, ease }}
+            >
+              <div>
+                <h2 id="graph-title" className="h3">Your graph</h2>
+                <p className="muted mt-0.5">This result alongside your saved history</p>
+              </div>
+              <HistoryChart record={record} records={records} />
+            </motion.section>
+          )}
 
           <Section index={2} title="What the result generally means" delay={0.08}>
             {record.type === 'urine' ? (

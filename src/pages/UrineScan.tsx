@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, Camera, FlaskConical, ImageUp, RefreshCw, ScanSearch } from 'lucide-react';
+import { ArrowLeft, Camera, ClipboardPen, FlaskConical, ImageUp, RefreshCw, ScanSearch } from 'lucide-react';
 import { Notice, PageHeader, Pill } from '../components/ui';
 import { UrineStripArt } from '../components/illustrations';
 import { CameraCapture } from '../components/scan/CameraCapture';
@@ -172,9 +172,14 @@ export default function UrineScan() {
                   <ImageUp size={18} aria-hidden /> Upload a photo
                 </button>
               </div>
-              <button type="button" className="btn btn-ghost btn-sm self-start" onClick={trySample}>
-                <FlaskConical size={16} aria-hidden /> No strip right now? Try a sample photo
-              </button>
+              <div className="flex flex-wrap gap-1">
+                <Link to="/scan/manual" className="btn btn-ghost btn-sm">
+                  <ClipboardPen size={16} aria-hidden /> Enter results manually instead
+                </Link>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={trySample}>
+                  <FlaskConical size={16} aria-hidden /> Try a sample photo (not saved)
+                </button>
+              </div>
             </div>
             <PositioningGuide caption="Keep the strip straight and fully inside the dashed frame, with the pads facing the camera.">
               <UrineStripArt className="w-full" title="Strip placed inside the frame" />
