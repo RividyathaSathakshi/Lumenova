@@ -1,0 +1,12 @@
+{
+  "_provenance": "Real response from Roboflow model lumenova-strips/1 for the dataset image 0ORwJ1eXJ5zrPvBt9s6R (valid split), recorded on 2026-12-01 through the Roboflow connector. tests/fixtures/sample-strip.jpg is the same image resized to 960x1280.",
+  "inference_id": "c82ea0c9-0bab-4889-a3f8-e521ddf2409d",
+  "time": 0.23083451704587787,
+  "resolved_model": {"model_id": "sathakshi2-gmail-com/lumenova-strips-1-yolo26s-t1"},
+  "image": {"width": 3024, "height": 4032},
+  "predictions": [
+    {"x": 1190.5, "y": 2241, "width": 1793, "height": 778, "confidence": 0.8964771032333374, "class": "strip", "class_id": 2},
+    {"x": 747, "y": 2411, "width": 90, "height": 78, "confidence": 0.8415657877922058, "class": "glucose", "class_id": 0},
+    {"x": 1049, "y": 2295, "width": 96, "height": 84, "confidence": 0.8037089109420776, "class": "ketone", "class_id": 1}
+  ]
+}
