@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Info, ShieldCheck, TriangleAlert, X } from 'lucide-react';
+import { Info, ShieldCheck, TriangleExclamationPoint, X } from 'lucide-react';
 import type { Tone } from '../lib/urine';
 import { TONE_LABEL } from '../lib/urine';
 
@@ -77,7 +77,7 @@ export function Notice({
     warning: 'bg-amber-50 text-amber-700 border-amber-100',
     safety: 'bg-sage-50 text-ink-2 border-sage-100',
   }[kind];
-  const Icon = kind === 'warning' ? TriangleAlert : kind === 'safety' ? ShieldCheck : Info;
+  const Icon = kind === 'warning' ? TriangleExclamationPoint : kind === 'safety' ? ShieldCheck : Info;
   return (
     <div role={kind === 'warning' ? 'alert' : undefined} className={`flex gap-3 rounded-2xl border p-4 ${styles}`}>
       <Icon size={20} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden />
@@ -189,10 +189,15 @@ export function ConfirmDialog({
   const cancelRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!open) return;
+    // Return focus to whatever opened the dialog once it closes.
+    const opener = document.activeElement as HTMLElement | null;
     cancelRef.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      if (opener?.isConnected) opener.focus();
+    };
   }, [open, onClose]);
 
   return (

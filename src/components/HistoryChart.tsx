@@ -108,8 +108,10 @@ function UrineHistory({ record, all }: { record: UrineRecord; all: UrineRecord[]
           ))}
         </div>
       )}
-      <div className="h-56" role="img" aria-label={`${param.name} across your saved results, ${pts.length} point${pts.length === 1 ? '' : 's'}`}>
+      <div className="h-56">
         <Line
+          aria-label={`${param.name} across your saved results, ${pts.length} point${pts.length === 1 ? '' : 's'}`}
+          role="img"
           data={{ datasets: [dataset(pts)] }}
           options={options(pts, {
             y: {
@@ -160,8 +162,10 @@ function OvulationHistory({ record, all }: { record: OvulationRecord; all: Ovula
           <span className="flex items-center gap-1.5"><span className="h-0 w-5 border-t-2 border-dashed border-sage-600" /> Peak at {PEAK_AT}</span>
         </div>
       )}
-      <div className="h-56" role="img" aria-label={`Ovulation ${byRatio ? 'T/C ratio' : 'category'} across your saved results, ${pts.length} points`}>
+      <div className="h-56">
         <Line
+          aria-label={`Ovulation ${byRatio ? 'T/C ratio' : 'category'} across your saved results, ${pts.length} points`}
+          role="img"
           data={{ datasets: byRatio ? [dataset(pts), ref(RISING_AT, '#C9A54B'), ref(PEAK_AT, '#3F7A50')] : [dataset(pts)] }}
           options={options(pts, {
             y: {

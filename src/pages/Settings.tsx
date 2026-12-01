@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Cpu, Database, FileSpreadsheet, Globe, HardDrive, MessageCircle, ScrollText, ShieldCheck, Trash2 } from 'lucide-react';
+import { Cpu, Database, FileSpreadsheet, Globe, HardDrive, MessageCircle, ScrollText, ShieldCheck, Trash } from 'lucide-react';
 import { ConfirmDialog, Notice, PageHeader } from '../components/ui';
 import { Reveal } from '../components/Reveal';
 import { clearRecords, storageAvailable, useRecords } from '../lib/records';
@@ -73,7 +73,7 @@ export default function Settings() {
             <FileSpreadsheet size={14} aria-hidden /> Export journal
           </button>
           <button type="button" className="btn btn-secondary btn-sm text-rose-700" disabled={!records.length && !journal.length} onClick={() => setConfirm(true)}>
-            <Trash2 size={14} aria-hidden /> Clear all
+            <Trash size={14} aria-hidden /> Clear all
           </button>
         </div>
       </Block>

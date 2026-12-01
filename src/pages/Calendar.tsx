@@ -135,8 +135,8 @@ export default function Calendar() {
           <AnimatePresence mode="wait" initial={false} custom={dir}>
             <motion.div
               key={`${view.y}-${view.m}`}
-              role="grid"
-              aria-label={monthLabel}
+              role="group"
+              aria-label={`Days in ${monthLabel}`}
               className="grid grid-cols-7 gap-1"
               initial={{ opacity: 0, x: dir * 24 }}
               animate={{ opacity: 1, x: 0 }}
@@ -169,8 +169,8 @@ export default function Calendar() {
                   <button
                     key={d}
                     type="button"
-                    role="gridcell"
-                    aria-selected={isSel}
+                    aria-pressed={isSel}
+                    aria-current={isToday ? 'date' : undefined}
                     aria-label={labels.join(', ')}
                     onClick={() => {
                       setSelected(d);

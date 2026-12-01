@@ -218,7 +218,7 @@ function UrinePanel({ selected, onSelect }: { selected: UrineParamKey | null; on
   if (!selected) {
     return (
       <motion.div key="intro" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="flex flex-col gap-4">
-        <h3 className="h3">10 pads, 10 measurements</h3>
+        <h2 className="h3">10 pads, 10 measurements</h2>
         <p className="muted">Tap a pad on the strip, or choose one below, to see what it measures and an illustrative colour scale.</p>
         <div className="flex flex-wrap gap-1.5">
           {STRIP_ORDER.map((k) => (
@@ -241,7 +241,7 @@ function UrinePanel({ selected, onSelect }: { selected: UrineParamKey | null; on
         <span className="rounded-lg px-2 py-1 text-xs font-bold" style={{ backgroundColor: scale[RESTING_INDEX[selected] ?? 0] }}>
           {p.short}
         </span>
-        <h3 className="h3">{p.name}</h3>
+        <h2 className="h3">{p.name}</h2>
       </div>
       <p className="text-sm leading-relaxed text-ink-2">{p.what}</p>
       <p className="flex items-center gap-1.5 text-xs font-semibold text-lavender-700">
@@ -353,7 +353,7 @@ function OvulationPanel({ selected, tLevel, setTLevel, onSelect }: { selected: L
         <motion.div key={selected ?? 'intro'} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.3, ease }} className="flex flex-col gap-3">
           {selected === 'C' ? (
             <>
-              <h3 className="h3">Control line (C)</h3>
+              <h2 className="h3">Control line (C)</h2>
               <p className="text-sm leading-relaxed text-ink-2">
                 The control line shows the test has worked. It should always appear. If there is no C line, the result is
                 not valid and the kit leaflet usually advises using a new test.
@@ -361,7 +361,7 @@ function OvulationPanel({ selected, tLevel, setTLevel, onSelect }: { selected: L
             </>
           ) : selected === 'T' ? (
             <>
-              <h3 className="h3">Test line (T)</h3>
+              <h2 className="h3">Test line (T)</h2>
               <p className="text-sm leading-relaxed text-ink-2">
                 The test line reacts to luteinising hormone (LH). It is usually faint, and becomes as dark as or darker than
                 the control line during the LH surge that often comes one to two days before ovulation.
@@ -369,7 +369,7 @@ function OvulationPanel({ selected, tLevel, setTLevel, onSelect }: { selected: L
             </>
           ) : (
             <>
-              <h3 className="h3">Two lines, one comparison</h3>
+              <h2 className="h3">Two lines, one comparison</h2>
               <p className="text-sm leading-relaxed text-ink-2">
                 An ovulation test (OPK) has a control line and a test line. Tap each line to learn what it shows.
               </p>

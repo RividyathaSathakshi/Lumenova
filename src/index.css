@@ -71,7 +71,7 @@
     transition: background-color 200ms, border-color 200ms, color 200ms;
   }
   .chip:hover { @apply border-lavender-300; }
-  .chip[aria-pressed='true'], .chip[aria-selected='true'] { @apply border-lavender-600 bg-lavender-600 text-white; }
+  .chip[aria-pressed='true'], .chip[aria-selected='true'], .chip[aria-checked='true'] { @apply border-lavender-600 bg-lavender-600 text-white; }
 
   .skeleton {
     @apply rounded-xl bg-lavender-100/70;

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Save, Trash2, X } from 'lucide-react';
+import { Save, Trash, X } from 'lucide-react';
 import {
   deleteEntry,
   KIND_LABEL,
@@ -22,7 +22,7 @@ function Scale({ label, value, onChange, low, high }: { label: string; value: nu
         <span className="hidden w-14 text-right text-[11px] text-ink-4 sm:inline">{low}</span>
         <div role="radiogroup" aria-label={label} className="flex flex-1 gap-1.5">
           {[1, 2, 3, 4, 5].map((n) => (
-            <button key={n} type="button" role="radio" aria-checked={value === n} aria-pressed={value === n} className="chip min-w-0 flex-1 justify-center px-0" onClick={() => onChange(n)}>
+            <button key={n} type="button" role="radio" aria-checked={value === n} className="chip min-w-0 flex-1 justify-center px-0" onClick={() => onChange(n)}>
               {n}
             </button>
           ))}
@@ -142,7 +142,7 @@ export function EntryForm({
           <legend className="label">Flow</legend>
           <div role="radiogroup" aria-label="Flow" className="flex flex-wrap gap-1.5">
             {(['spotting', 'light', 'medium', 'heavy'] as Flow[]).map((f) => (
-              <button key={f} type="button" role="radio" aria-checked={flow === f} aria-pressed={flow === f} className="chip capitalize" onClick={() => setFlow(f)}>
+              <button key={f} type="button" role="radio" aria-checked={flow === f} className="chip capitalize" onClick={() => setFlow(f)}>
                 {f}
               </button>
             ))}
@@ -240,7 +240,7 @@ export function EntryForm({
               onDone?.();
             }}
           >
-            <Trash2 size={16} aria-hidden /> Delete
+            <Trash size={16} aria-hidden /> Delete
           </button>
         )}
         {onDone && (

@@ -147,8 +147,10 @@ function UrineTrend({ records, start, end }: { records: UrineRecord[]; start: nu
           </button>
         ))}
       </div>
-      <div className="h-64" role="img" aria-label={`${param.name} readings over time, ${points.length} points`}>
-        <Line data={data} options={options} />
+      <div className="h-64">
+        <Line
+          aria-label={`${param.name} readings over time, ${points.length} points`}
+          role="img" data={data} options={options} />
       </div>
       <p className="text-xs text-ink-3">
         {points.length} reading{points.length === 1 ? '' : 's'} · point colour shows Typical, Borderline or Flagged
@@ -227,8 +229,10 @@ function OvulationTrend({ records, start, end }: { records: OvulationRecord[]; s
         <span className="flex items-center gap-1.5"><span className="h-0 w-5 border-t-2 border-dashed border-[#C9A54B]" /> Rising at {RISING_AT}</span>
         <span className="flex items-center gap-1.5"><span className="h-0 w-5 border-t-2 border-dashed border-sage-600" /> Peak at {PEAK_AT}</span>
       </div>
-      <div className="h-64" role="img" aria-label={`Ovulation T/C ratio over time, ${withRatio.length} points`}>
-        <Line data={data} options={options} />
+      <div className="h-64">
+        <Line
+          aria-label={`Ovulation T/C ratio over time, ${withRatio.length} points`}
+          role="img" data={data} options={options} />
       </div>
       {manualOnly > 0 && <p className="text-xs text-ink-3">{manualOnly} manual entr{manualOnly === 1 ? 'y' : 'ies'} without a ratio not plotted.</p>}
     </div>

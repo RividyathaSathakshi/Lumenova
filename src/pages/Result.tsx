@@ -11,8 +11,8 @@ import {
   MessageCircle,
   Plus,
   RotateCcw,
-  Trash2,
-  TriangleAlert,
+  Trash,
+  TriangleExclamationPoint,
 } from 'lucide-react';
 import { ConfirmDialog, EmptyState, Notice, Pill, SafetyNote, SectionTitle, ToneBadge } from '../components/ui';
 import { DetectionOverlay } from '../components/scan/ScanParts';
@@ -326,7 +326,7 @@ export default function Result() {
         </button>
         {!isSample && (
           <button type="button" className="btn btn-ghost btn-sm text-rose-700" onClick={() => setConfirm(true)}>
-            <Trash2 size={14} aria-hidden /> Delete
+            <Trash size={14} aria-hidden /> Delete
           </button>
         )}
       </div>
@@ -428,7 +428,7 @@ export default function Result() {
             transition={{ delay: 0.3 }}
           >
             <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold">
-              <TriangleAlert size={16} className="text-amber-700" aria-hidden /> Limitations of this result
+              <TriangleExclamationPoint size={16} className="text-amber-700" aria-hidden /> Limitations of this result
             </summary>
             <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-sm leading-relaxed text-ink-2">
               {record.type === 'urine' ? (
