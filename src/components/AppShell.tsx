@@ -184,7 +184,7 @@ export function AppShell() {
               className="fixed inset-y-0 right-0 z-50 flex w-[86%] max-w-sm flex-col overflow-y-auto bg-white px-4 py-4 shadow-lift lg:hidden"
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
-              exit={{ x: '100%' }}
+              exit={{ x: '100%', transition: { duration: 0.25, ease: [0.4, 0, 1, 1] } }}
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             >
               <div className="flex items-center justify-between px-2">

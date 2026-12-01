@@ -76,12 +76,16 @@ export function photoQuality(source: HTMLCanvasElement) {
   const d = ctx.getImageData(0, 0, w, h).data;
   const grey = new Float32Array(w * h);
   let sum = 0;
+  let clipped = 0;
   for (let i = 0, p = 0; i < d.length; i += 4, p++) {
     const v = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
     grey[p] = v;
     sum += v;
+    if (d[i] >= 252 && d[i + 1] >= 252 && d[i + 2] >= 252) clipped++;
   }
   const brightness = sum / grey.length;
+  /** Share of pixels blown out to pure white, a sign of glare or overexposure. */
+  const clippedShare = clipped / grey.length;
 
   let lapSum = 0, lapSq = 0, count = 0;
   for (let y = 1; y < h - 1; y++) {
@@ -95,7 +99,7 @@ export function photoQuality(source: HTMLCanvasElement) {
   }
   const mean = lapSum / count;
   const sharpness = lapSq / count - mean * mean;
-  return { brightness, sharpness };
+  return { brightness, sharpness, clippedShare };
 }
 
 export const MIN_BRIGHTNESS = 45;
@@ -127,7 +131,8 @@ export function assessQuality(canvas: HTMLCanvasElement): QualityIssue[] {
   const q = photoQuality(canvas);
   const issues: QualityIssue[] = [];
   if (q.brightness < MIN_BRIGHTNESS) issues.push('dark');
-  if (q.brightness > 240) issues.push('bright');
+  // White paper is bright by design, so look for clipped highlights rather than mean brightness.
+  if (q.clippedShare > 0.3) issues.push('bright');
   if (q.sharpness < MIN_SHARPNESS) issues.push('blur');
   return issues;
 }

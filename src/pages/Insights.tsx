@@ -55,8 +55,9 @@ function baseOptions(reduce: boolean, start: number, end: number): ChartOptions<
     scales: {
       x: {
         type: 'linear',
-        min: start,
-        max: end,
+        // A little breathing room so points at the edges are not clipped.
+        min: start - (end - start) * 0.03,
+        max: end + (end - start) * 0.03,
         grid: { display: false },
         border: { display: false },
         ticks: {
@@ -205,7 +206,14 @@ function OvulationTrend({ records, start, end }: { records: OvulationRecord[]; s
     ],
   };
   const options = baseOptions(reduce, start, end);
-  options.scales!.y = { ...options.scales!.y, min: 0, max: Math.ceil(max * 10) / 10 };
+  options.scales!.y = {
+    type: 'linear',
+    min: 0,
+    max: Math.ceil(max * 5) / 5,
+    grid: { color: '#EFECF6' },
+    border: { display: false },
+    ticks: { color: '#6E7773', font: { family: 'Plus Jakarta Sans Variable', size: 11 }, stepSize: 0.2 },
+  };
   options.plugins!.tooltip!.filter = (item) => item.datasetIndex === 0;
   options.plugins!.tooltip!.callbacks!.label = (item) => {
     const r = withRatio[item.dataIndex];

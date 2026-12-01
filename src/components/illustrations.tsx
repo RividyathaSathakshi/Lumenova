@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 
 const URINE_PADS = ['#F3E7B8', '#E7D9A3', '#F4C9A6', '#E9C46A', '#F2D8C9', '#9DD4C9', '#F1E6D8', '#E8DCC4', '#D4D9A7', '#7FCBC4'];
@@ -12,21 +13,22 @@ export function UrineStripArt({
   highlight?: boolean;
   title?: string;
 }) {
+  const uid = useId().replace(/:/g, '');
   const padW = 22;
   const gap = 10;
   const start = 92;
   return (
-    <svg viewBox="0 0 440 64" className={className} role="img" aria-label={title}>
+    <svg viewBox="0 0 440 64" className={className} role="img" aria-label={title} overflow="visible">
       <defs>
-        <linearGradient id="strip-shade" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`strip-shade-${uid}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#FFFFFF" />
           <stop offset="1" stopColor="#F1EEF8" />
         </linearGradient>
-        <filter id="strip-shadow" x="-10%" y="-40%" width="120%" height="180%">
+        <filter id={`strip-shadow-${uid}`} x="-10%" y="-40%" width="120%" height="180%">
           <feDropShadow dx="0" dy="6" stdDeviation="7" floodColor="#463A73" floodOpacity="0.16" />
         </filter>
       </defs>
-      <rect x="6" y="14" width="428" height="36" rx="8" fill="url(#strip-shade)" stroke="#E7E3F1" filter="url(#strip-shadow)" />
+      <rect x="6" y="14" width="428" height="36" rx="8" fill={`url(#strip-shade-${uid})`} stroke="#E7E3F1" filter={`url(#strip-shadow-${uid})`} />
       <rect x="16" y="22" width="58" height="20" rx="5" fill="#EAE5F7" />
       {URINE_PADS.map((c, i) => {
         const x = start + i * (padW + gap);
@@ -55,18 +57,19 @@ export function OvulationStripArt({
   tDarkness?: number;
   title?: string;
 }) {
+  const uid = useId().replace(/:/g, '');
   return (
-    <svg viewBox="0 0 440 96" className={className} role="img" aria-label={title}>
+    <svg viewBox="0 0 440 96" className={className} role="img" aria-label={title} overflow="visible">
       <defs>
-        <linearGradient id="cassette" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`cassette-${uid}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#FFFFFF" />
           <stop offset="1" stopColor="#F3F0FA" />
         </linearGradient>
-        <filter id="cas-shadow" x="-10%" y="-30%" width="120%" height="160%">
+        <filter id={`cas-shadow-${uid}`} x="-10%" y="-30%" width="120%" height="160%">
           <feDropShadow dx="0" dy="8" stdDeviation="9" floodColor="#463A73" floodOpacity="0.16" />
         </filter>
       </defs>
-      <rect x="8" y="12" width="424" height="72" rx="36" fill="url(#cassette)" stroke="#E7E3F1" filter="url(#cas-shadow)" />
+      <rect x="8" y="12" width="424" height="72" rx="36" fill={`url(#cassette-${uid})`} stroke="#E7E3F1" filter={`url(#cas-shadow-${uid})`} />
       <circle cx="74" cy="48" r="16" fill="#EAE5F7" />
       <circle cx="74" cy="48" r="8" fill="#D8CFF0" />
       <rect x="150" y="32" width="190" height="32" rx="16" fill="#FBFAFE" stroke="#E7E3F1" />

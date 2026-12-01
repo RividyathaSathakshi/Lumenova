@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { motion } from 'motion/react';
 
 /** Tiny line chart. Values are plotted in order; nulls are skipped. */
@@ -14,6 +15,7 @@ export function Sparkline({
   className?: string;
   label: string;
 }) {
+  const uid = useId().replace(/:/g, '');
   const w = 240;
   const h = 64;
   const pad = 6;
@@ -28,12 +30,12 @@ export function Sparkline({
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className={className} role="img" aria-label={label} preserveAspectRatio="none">
       <defs>
-        <linearGradient id="spark-fill" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`spark-fill-${uid}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#8B79C9" stopOpacity="0.25" />
           <stop offset="1" stopColor="#8B79C9" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <path d={area} fill="url(#spark-fill)" />
+      <path d={area} fill={`url(#spark-fill-${uid})`} />
       <motion.path
         d={d}
         fill="none"

@@ -172,7 +172,7 @@ export function meaningFor(key: UrineParamKey, tone: Tone) {
   const p = PARAM_BY_KEY[key];
   switch (tone) {
     case 'normal':
-      return `${p.name} looks within the range usually seen on test strips.`;
+      return 'This reading is within the range usually seen on test strips.';
     case 'borderline':
       return `A small amount of ${p.name.toLowerCase()} was seen. This can happen for everyday reasons such as diet, exercise, fasting or a concentrated sample.`;
     case 'flagged':

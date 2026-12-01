@@ -275,7 +275,7 @@ export default function Result() {
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(false), 3500);
+    const t = setTimeout(() => setToast(false), 4500);
     return () => clearTimeout(t);
   }, [toast]);
 

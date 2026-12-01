@@ -78,7 +78,8 @@ export default function UrineScan() {
         await new Promise((r) => setTimeout(r, 2200));
         data = SAMPLE_DETECTION;
       } else {
-        data = await detect(preview.split(',')[1]);
+        // Keep the progress animation readable even when the reply is fast.
+        [data] = await Promise.all([detect(preview.split(',')[1]), new Promise((r) => setTimeout(r, 1200))]);
       }
     } catch (e) {
       window.clearInterval(timer);
