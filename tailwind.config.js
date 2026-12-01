@@ -8,7 +8,7 @@ export default {
       },
       colors: {
         canvas: '#F8F7FC',
-        ink: { DEFAULT: '#28332F', 2: '#4A5551', 3: '#6E7773', 4: '#9AA19E' },
+        ink: { DEFAULT: '#28332F', 2: '#4A5551', 3: '#5C6461', 4: '#626765' },
         line: '#E7E3F1',
         lavender: {
           50: '#F4F1FB',
@@ -17,7 +17,7 @@ export default {
           300: '#BCAEE3',
           400: '#A391D6',
           500: '#8B79C9',
-          600: '#6F5CB2',
+          600: '#6B59AC',
           700: '#5A4995',
           800: '#463A73',
         },

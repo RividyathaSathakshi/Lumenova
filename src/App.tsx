@@ -16,6 +16,8 @@ const Records = lazy(() => import('./pages/Records'));
 const Nearby = lazy(() => import('./pages/Nearby'));
 const Ask = lazy(() => import('./pages/Ask'));
 const Settings = lazy(() => import('./pages/Settings'));
+const Lifestyle = lazy(() => import('./pages/Lifestyle'));
+const Calendar = lazy(() => import('./pages/Calendar'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 export default function App() {
@@ -34,6 +36,8 @@ export default function App() {
           <Route path="results/:id" element={<Result />} />
           <Route path="insights" element={<Insights />} />
           <Route path="records" element={<Records />} />
+          <Route path="calendar" element={<Calendar />} />
+          <Route path="lifestyle" element={<Lifestyle />} />
           <Route path="nearby" element={<Nearby />} />
           <Route path="ask" element={<Ask />} />
           <Route path="settings" element={<Settings />} />

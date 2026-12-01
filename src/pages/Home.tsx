@@ -5,6 +5,8 @@ import {
   Camera,
   ChartLine,
   Cpu,
+  Droplets,
+  FlaskConical,
   HardDrive,
   Lock,
   MessageCircle,
@@ -13,7 +15,7 @@ import {
   ServerCog,
   Sparkles,
 } from 'lucide-react';
-import { HeroVisual, OvulationStripArt, UrineStripArt } from '../components/illustrations';
+import { StripExplorer } from '../components/StripExplorer';
 import { Reveal } from '../components/Reveal';
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -25,8 +27,8 @@ function Hero() {
         className="pointer-events-none absolute -top-40 left-1/2 h-[36rem] w-[60rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,#EAE5F7,rgba(248,247,252,0))]"
         aria-hidden
       />
-      <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
-        <div className="max-w-hero text-center lg:text-left">
+      <div className="relative mx-auto max-w-6xl">
+        <div className="mx-auto max-w-hero text-center">
           <motion.p
             className="inline-flex items-center gap-2 rounded-full border border-lavender-200 bg-white/70 px-3.5 py-1.5 text-xs font-bold tracking-[0.24em] text-lavender-700"
             initial={{ opacity: 0, y: 12 }}
@@ -44,7 +46,7 @@ function Hero() {
             A clearer way to <span className="text-gradient">understand your health.</span>
           </motion.h1>
           <motion.p
-            className="lead mx-auto mt-6 max-w-lg lg:mx-0"
+            className="lead mx-auto mt-6 max-w-lg"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.16, ease }}
@@ -52,7 +54,7 @@ function Hero() {
             Explore simple, AI assisted insights from urine and ovulation test strips.
           </motion.p>
           <motion.div
-            className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start"
+            className="mt-8 flex flex-col justify-center gap-3 sm:flex-row"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.24, ease }}
@@ -65,7 +67,15 @@ function Hero() {
             </a>
           </motion.div>
         </div>
-        <HeroVisual />
+        <motion.div
+          id="explore"
+          className="mt-14 scroll-mt-24 sm:mt-16"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.32, ease }}
+        >
+          <StripExplorer />
+        </motion.div>
       </div>
     </section>
   );
@@ -78,16 +88,16 @@ function Products() {
       body: 'Photograph a dipped strip. Lumenova finds the glucose and ketone pads and reads their colour against a reference chart.',
       to: '/scan/urine',
       cta: 'Start urine test',
-      art: <UrineStripArt className="w-full" />,
-      tint: 'from-sage-50',
+      Icon: FlaskConical,
+      tint: 'bg-sage-100 text-sage-700',
     },
     {
       title: 'Ovulation Strip Analysis',
       body: 'Photograph an LH test, confirm the control and test lines, and see how dark the test line is compared with the control.',
       to: '/scan/ovulation',
       cta: 'Start ovulation test',
-      art: <OvulationStripArt className="w-full" />,
-      tint: 'from-lavender-50',
+      Icon: Droplets,
+      tint: 'bg-lavender-100 text-lavender-700',
     },
   ];
   return (
@@ -107,9 +117,11 @@ function Products() {
                 transition={{ duration: 0.3, ease }}
                 className="card group flex h-full flex-col overflow-hidden"
               >
-                <div className={`bg-gradient-to-b ${p.tint} to-white px-6 pb-4 pt-10 sm:px-10`}>{p.art}</div>
                 <div className="flex flex-1 flex-col p-6 sm:p-8">
-                  <h3 className="h3">{p.title}</h3>
+                  <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${p.tint}`}>
+                    <p.Icon size={22} strokeWidth={1.75} aria-hidden />
+                  </span>
+                  <h3 className="h3 mt-5">{p.title}</h3>
                   <p className="muted mt-2 flex-1">{p.body}</p>
                   <Link to={p.to} className="btn btn-soft mt-6 self-start">
                     {p.cta}

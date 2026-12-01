@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronRight, Droplets, FileDown, FileSpreadsheet, FlaskConical, MonitorSmartphone, NotebookPen, Search, Trash2 } from 'lucide-react';
+import { ChevronRight, Droplets, FileDown, FileSpreadsheet, FlaskConical, MonitorSmartphone, NotebookPen, Search, Trash } from 'lucide-react';
 import { ConfirmDialog, EmptyState, Notice, PageHeader, Pill, Segmented, ToneBadge } from '../components/ui';
 import { clearRecords, deleteRecord, useRecords, type LumenovaRecord } from '../lib/records';
 import { recordPlainText, recordSummary, recordTitle } from '../lib/summary';
@@ -158,7 +158,7 @@ export default function Records() {
                       <ChevronRight size={18} className="hidden shrink-0 text-ink-4 sm:block" aria-hidden />
                     </Link>
                     <button type="button" className="btn btn-ghost btn-icon shrink-0" aria-label={`Delete ${recordTitle(r)} from ${formatDateTime(r.createdAt)}`} onClick={() => setToDelete(r)}>
-                      <Trash2 size={16} aria-hidden />
+                      <Trash size={16} aria-hidden />
                     </button>
                   </motion.li>
                 );
@@ -176,7 +176,7 @@ export default function Records() {
               </div>
             </div>
             <button type="button" className="btn btn-secondary btn-sm shrink-0 text-rose-700" onClick={() => setClearOpen(true)}>
-              <Trash2 size={14} aria-hidden /> Clear all
+              <Trash size={14} aria-hidden /> Clear all
             </button>
           </div>
         </>

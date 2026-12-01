@@ -10,13 +10,15 @@ insights from urine and ovulation (LH) test strips using a phone camera. Records
 
 | Area | What it does |
 | --- | --- |
-| Home | Product story, strip illustrations, how it works, technology and privacy |
+| Home | Interactive strip explorer (drag, rotate, zoom, tap pads and lines, illustrative scales; learning only), how it works, technology and privacy |
 | Dashboard | Start a urine or ovulation test, recent activity, trend preview, Ask Lumenova (real records only) |
 | Urine test | Guided preparation, live camera with positioning guide or upload, light, glare and blur checks, YOLO26s detection, CIELAB colour matching |
 | Ovulation test | Guided preparation, camera or upload, tap and drag C and T markers, T/C ratio, Low, Rising or Peak |
 | Manual entry | Record any of 10 urine pads or an ovulation result by hand; add hand readings to a camera scan |
-| Result page | What was detected, what it generally means, what to consider next, plus limitations and notes |
+| Result page | What was detected, a graph of your saved history directly below, what it generally means, what to consider next, limitations and notes |
 | Insights & Trends | Chart.js trends for urine pads and the T/C ratio, 7 days, 30 days, 3 months or custom range, date wise history |
+| Health Calendar | Month view of periods, tests, symptoms, lifestyle logs and notes with add, edit and delete; cycle, period and fertile window estimates labelled as estimates |
+| Lifestyle | Log sleep, water, mood and stress, activity and symptoms; personal suggestions only from recorded data, each stating its basis; labelled general tips otherwise |
 | My Records | Search and filter, notes, detail view, delete, CSV and PDF export, clear all with confirmation |
 | Nearby Healthcare | Clinics, laboratories and pharmacies from OpenStreetMap on a Leaflet map, by location (on request) or area or PIN code |
 | Ask Lumenova | Gemini assisted chat in English, Kannada and Hindi with safety instructions |

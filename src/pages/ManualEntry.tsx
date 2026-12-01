@@ -23,11 +23,11 @@ function LevelPicker({
 }) {
   return (
     <div role="radiogroup" aria-label={name} className="flex flex-wrap gap-1.5">
-      <button type="button" role="radio" aria-checked={!value} className="chip" aria-pressed={!value} onClick={() => onChange(undefined)}>
+      <button type="button" role="radio" aria-checked={!value} className="chip" onClick={() => onChange(undefined)}>
         Not tested
       </button>
       {levels.map((l) => (
-        <button key={l} type="button" role="radio" aria-checked={value === l} aria-pressed={value === l} className="chip" onClick={() => onChange(l)}>
+        <button key={l} type="button" role="radio" aria-checked={value === l} className="chip" onClick={() => onChange(l)}>
           {l}
         </button>
       ))}

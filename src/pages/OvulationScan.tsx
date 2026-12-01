@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, Calculator, Camera, Hand, ImageUp, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Calculator, Camera, ClipboardPen, Hand, ImageUp, RotateCcw } from 'lucide-react';
 import { Notice, PageHeader } from '../components/ui';
 import { OvulationStripArt } from '../components/illustrations';
 import { CameraCapture } from '../components/scan/CameraCapture';
@@ -120,6 +120,9 @@ export default function OvulationScan() {
                   <ImageUp size={18} aria-hidden /> Upload a photo
                 </button>
               </div>
+              <Link to="/scan/manual?type=ovulation" className="btn btn-ghost btn-sm self-start">
+                <ClipboardPen size={16} aria-hidden /> Enter your result manually instead
+              </Link>
               <p className="text-xs leading-relaxed text-ink-3">Ovulation photos are analysed entirely on your phone and are never uploaded.</p>
             </div>
             <PositioningGuide caption="Hold the phone close enough that the result window fills the dashed frame.">

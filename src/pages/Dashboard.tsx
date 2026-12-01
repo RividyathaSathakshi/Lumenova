@@ -5,7 +5,6 @@ import { useRecords, type LumenovaRecord } from '../lib/records';
 import { recordSummary, recordTitle } from '../lib/summary';
 import { greeting, relativeDay } from '../lib/format';
 import { EmptyState, ToneBadge } from '../components/ui';
-import { OvulationStripArt, UrineStripArt } from '../components/illustrations';
 import { Sparkline } from '../components/Sparkline';
 import { levelIndex } from '../lib/urine';
 
@@ -15,14 +14,12 @@ function StartCard({
   to,
   title,
   body,
-  art,
   Icon,
   delay,
 }: {
   to: string;
   title: string;
   body: string;
-  art: React.ReactNode;
   Icon: typeof FlaskConical;
   delay: number;
 }) {
@@ -32,10 +29,9 @@ function StartCard({
         to={to}
         className="card group flex h-full flex-col overflow-hidden transition-shadow duration-300 hover:shadow-lift"
       >
-        <div className="bg-gradient-to-b from-lavender-50 to-white px-6 pb-2 pt-8">{art}</div>
-        <div className="flex items-center gap-4 p-5 sm:p-6">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-lavender-600 text-white">
-            <Icon size={20} strokeWidth={1.75} aria-hidden />
+        <div className="flex items-center gap-4 bg-gradient-to-br from-white to-lavender-50 p-5 sm:p-6">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-lavender-600 text-white shadow-[0_8px_20px_-8px_rgba(111,92,178,0.6)]">
+            <Icon size={24} strokeWidth={1.75} aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
             <p className="font-semibold">{title}</p>
@@ -145,7 +141,6 @@ export default function Dashboard() {
           to="/scan/urine"
           title="Start Urine Test"
           body="Glucose and ketones from a photo"
-          art={<UrineStripArt className="w-full" />}
           Icon={FlaskConical}
           delay={0.05}
         />
@@ -153,7 +148,6 @@ export default function Dashboard() {
           to="/scan/ovulation"
           title="Start Ovulation Test"
           body="LH test line compared with control"
-          art={<OvulationStripArt className="w-full" />}
           Icon={Droplets}
           delay={0.12}
         />

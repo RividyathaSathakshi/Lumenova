@@ -1,5 +1,6 @@
 import type { LumenovaRecord } from './records';
 import { PARAM_BY_KEY } from './urine';
+import { entrySummary, KIND_LABEL, type JournalEntry } from './journal';
 
 function download(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -105,4 +106,11 @@ export async function exportPdf(records: LumenovaRecord[]) {
   }
 
   doc.save(`lumenova-records-${stamp()}.pdf`);
+}
+
+export function exportJournalCsv(entries: JournalEntry[]) {
+  const header = ['date', 'type', 'details', 'note'];
+  const rows = entries.map((e) => [e.date, KIND_LABEL[e.kind], entrySummary(e), e.note]);
+  const csv = [header, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
+  download(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }), `lumenova-journal-${stamp()}.csv`);
 }

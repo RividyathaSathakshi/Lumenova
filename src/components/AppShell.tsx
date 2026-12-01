@@ -2,9 +2,11 @@ import { Suspense, useEffect, useState } from 'react';
 import { NavLink, useLocation, useOutlet } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  CalendarDays,
   ChartLine,
   ClipboardPen,
   Droplets,
+  Leaf,
   FlaskConical,
   House,
   LayoutDashboard,
@@ -34,6 +36,8 @@ export const NAV: { items: Item[]; scan: Item[]; rest: Item[] } = {
   ],
   rest: [
     { to: '/insights', label: 'Insights & Trends', Icon: ChartLine },
+    { to: '/calendar', label: 'Health Calendar', Icon: CalendarDays },
+    { to: '/lifestyle', label: 'Lifestyle', Icon: Leaf },
     { to: '/records', label: 'My Records', Icon: NotebookPen },
     { to: '/nearby', label: 'Nearby Healthcare', Icon: MapPin },
     { to: '/ask', label: 'Ask Lumenova', Icon: MessageCircle },
