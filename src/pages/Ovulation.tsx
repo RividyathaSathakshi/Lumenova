@@ -108,7 +108,7 @@ export default function Ovulation() {
   const level = reading ? levelFor(reading.ratio) : null;
 
   return (
-    <div className="mx-auto max-w-hero px-4 pb-20 pt-32">
+    <div className="mx-auto max-w-hero px-4 pb-20 pt-24">
       <PageHeader eyebrow="Ovulation" title="Read your LH test">
         Photograph your ovulation strip, then tap the C line and the T line. Everything is analysed on
         your phone.

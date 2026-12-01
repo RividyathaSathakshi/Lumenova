@@ -25,8 +25,8 @@ function ScanCta({ className = '' }: { className?: string }) {
 
 function Hero() {
   return (
-    <section className="px-4 pb-20 pt-32 sm:pb-24 sm:pt-40">
-      <div className="mx-auto max-w-hero text-center">
+    <section className="px-4 pb-20 pt-24 sm:pb-24">
+      <div className="mx-auto max-w-hero pt-8 text-center sm:pt-16">
         <p className="caption-2 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-ink-2 animate-fade-up">
           <Sparkle size={14} weight="bold" aria-hidden />
           Free, private, instant

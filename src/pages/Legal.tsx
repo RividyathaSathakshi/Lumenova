@@ -2,7 +2,7 @@ import { PageHeader } from '../components/PageHeader';
 
 function LegalPage({ eyebrow, title, sections }: { eyebrow: string; title: string; sections: { h: string; p: string }[] }) {
   return (
-    <div className="mx-auto max-w-hero px-4 pb-20 pt-32">
+    <div className="mx-auto max-w-hero px-4 pb-20 pt-24">
       <PageHeader eyebrow={eyebrow} title={title} />
       <div className="mt-8 flex flex-col gap-8">
         {sections.map((s) => (

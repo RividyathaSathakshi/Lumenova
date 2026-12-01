@@ -234,7 +234,7 @@ export default function Scan() {
   }
 
   return (
-    <div className="mx-auto max-w-hero px-4 pb-20 pt-32">
+    <div className="mx-auto max-w-hero px-4 pb-20 pt-24">
       <PageHeader eyebrow="Scan" title="Read your strip">
         Lay the strip flat on white paper in good light, then take a clear photo from above.
       </PageHeader>

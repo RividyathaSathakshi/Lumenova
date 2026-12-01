@@ -23,7 +23,7 @@ function HistorySkeleton() {
         <div key={i} className="card flex gap-4 p-4">
           <div className="skeleton h-16 w-16 shrink-0" />
           <div className="flex flex-1 flex-col gap-2">
-            <div className="skeleton h-4 w-32" />
+            <div className="skeleton h-4 w-24" />
             <div className="skeleton h-6 w-full" />
           </div>
         </div>
@@ -50,7 +50,7 @@ export default function History() {
   }
 
   return (
-    <div className="mx-auto max-w-hero px-4 pb-20 pt-32">
+    <div className="mx-auto max-w-hero px-4 pb-20 pt-24">
       <PageHeader eyebrow="History" title="Your past scans">
         Saved only on this phone. Nobody else can see them.
       </PageHeader>
