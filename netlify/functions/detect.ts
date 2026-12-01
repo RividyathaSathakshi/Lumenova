@@ -2,10 +2,17 @@ const DEFAULT_MODEL = 'lumenova-strips/1';
 const FALLBACK_MODEL = 'urine-test-strips-main/24';
 const HOSTS = ['https://serverless.roboflow.com', 'https://detect.roboflow.com'];
 
+// Lets a frontend hosted elsewhere (e.g. GitHub Pages) call this function.
+const CORS = {
+  'Access-Control-Allow-Origin': process.env.ALLOWED_ORIGIN || '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+};
+
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+    headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
   });
 
 async function infer(host: string, model: string, key: string, image: string) {
@@ -28,6 +35,7 @@ async function infer(host: string, model: string, key: string, image: string) {
 }
 
 export default async (req: Request) => {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   if (req.method !== 'POST') return json(405, { error: 'Method not allowed' });
 
   const key = process.env.ROBOFLOW_API_KEY;

@@ -25,6 +25,7 @@ import { newId, saveScan, type PadResult } from '../lib/history';
 
 const NOT_FOUND = 'We could not find the pads. Retake the photo in good light on a white background.';
 const MAX_SIDE = 1280;
+const DETECT_URL = import.meta.env.VITE_DETECT_URL || '/.netlify/functions/detect';
 
 type Prediction = {
   x: number;
@@ -158,7 +159,7 @@ export default function Scan() {
     setPhase('loading');
     let data: DetectResponse;
     try {
-      const res = await fetch('/.netlify/functions/detect', {
+      const res = await fetch(DETECT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ image: preview.split(',')[1] }),

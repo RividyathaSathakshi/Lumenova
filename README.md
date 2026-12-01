@@ -77,3 +77,18 @@ npx netlify dev         # app and functions on http://localhost:8888
 Connect the repo to Netlify. `netlify.toml` sets the build command (`npm run build`), the publish
 folder (`dist`), the functions folder (`netlify/functions`) and the SPA redirect. Set
 `ROBOFLOW_API_KEY` (and optionally `ROBOFLOW_MODEL`) in the site's environment variables.
+
+## Deploy to GitHub Pages
+
+`.github/workflows/pages.yml` builds the site and publishes it to
+`https://<user>.github.io/<repo>/` on every push to `main` (or by hand from the Actions tab).
+
+1. In the repo, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+2. Merge into `main`, or run the workflow by hand from **Actions → Deploy to GitHub Pages → Run workflow**.
+
+GitHub Pages only serves static files, so it cannot run the `detect` function. Landing, history
+and ovulation work there as is. For scanning, host the function on Netlify (see above), then add a
+repository variable under **Settings → Secrets and variables → Actions → Variables**:
+`DETECT_URL` = `https://<your-site>.netlify.app/.netlify/functions/detect`, and rerun the workflow.
+Optionally set `ALLOWED_ORIGIN=https://<user>.github.io` on Netlify to accept calls only from
+your Pages site.
