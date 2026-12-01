@@ -4,6 +4,8 @@ import { Cpu, Database, FileSpreadsheet, Globe, HardDrive, MessageCircle, Scroll
 import { ConfirmDialog, Notice, PageHeader } from '../components/ui';
 import { Reveal } from '../components/Reveal';
 import { clearRecords, storageAvailable, useRecords } from '../lib/records';
+import { clearJournal, useJournal } from '../lib/journal';
+import { exportJournalCsv } from '../lib/export';
 import { exportCsv } from '../lib/export';
 import { DETECT_URL } from '../lib/api';
 
@@ -36,6 +38,7 @@ function usedBytes() {
 
 export default function Settings() {
   const records = useRecords();
+  const journal = useJournal();
   const [confirm, setConfirm] = useState(false);
   const { hash } = useLocation();
   const available = storageAvailable();
@@ -60,12 +63,16 @@ export default function Settings() {
         <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-lavender-50 p-4">
           <Database size={18} className="text-lavender-600" aria-hidden />
           <p className="flex-1 text-sm">
-            <span className="font-semibold">{records.length}</span> record{records.length === 1 ? '' : 's'} saved · about {kb} KB
+            <span className="font-semibold">{records.length}</span> record{records.length === 1 ? '' : 's'} and{' '}
+            <span className="font-semibold">{journal.length}</span> journal entr{journal.length === 1 ? 'y' : 'ies'} saved · about {kb} KB
           </p>
           <button type="button" className="btn btn-secondary btn-sm" disabled={!records.length} onClick={() => exportCsv(records)}>
             <FileSpreadsheet size={14} aria-hidden /> Export CSV
           </button>
-          <button type="button" className="btn btn-secondary btn-sm text-rose-700" disabled={!records.length} onClick={() => setConfirm(true)}>
+          <button type="button" className="btn btn-secondary btn-sm" disabled={!journal.length} onClick={() => exportJournalCsv(journal)}>
+            <FileSpreadsheet size={14} aria-hidden /> Export journal
+          </button>
+          <button type="button" className="btn btn-secondary btn-sm text-rose-700" disabled={!records.length && !journal.length} onClick={() => setConfirm(true)}>
             <Trash2 size={14} aria-hidden /> Clear all
           </button>
         </div>
@@ -140,12 +147,15 @@ export default function Settings() {
 
       <ConfirmDialog
         open={confirm}
-        title={`Clear all ${records.length} records?`}
+        title="Clear all your data?"
         confirmLabel="Clear everything"
         onClose={() => setConfirm(false)}
-        onConfirm={clearRecords}
+        onConfirm={() => {
+          clearRecords();
+          clearJournal();
+        }}
       >
-        Every saved result and note in this browser will be permanently removed.
+        Every saved result, calendar entry, lifestyle log and note in this browser will be permanently removed.
       </ConfirmDialog>
     </div>
   );
