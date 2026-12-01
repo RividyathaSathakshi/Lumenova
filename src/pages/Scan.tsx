@@ -5,6 +5,7 @@ import {
   Camera,
   ClockCounterClockwise,
   ImageSquare,
+  Flask,
   MagicWand,
   Sun,
 } from '@phosphor-icons/react';
@@ -22,6 +23,7 @@ import {
   toCanvas,
 } from '../lib/image';
 import { newId, saveScan, type PadResult } from '../lib/history';
+import { SAMPLE_DETECTION, SAMPLE_IMAGE } from '../lib/sample';
 
 const NOT_FOUND = 'We could not find the pads. Retake the photo in good light on a white background.';
 const MAX_SIDE = 1280;
@@ -110,6 +112,7 @@ export default function Scan() {
   const [error, setError] = useState<string | null>(null);
   const [pads, setPads] = useState<PadResult[]>([]);
   const [detections, setDetections] = useState<Prediction[]>([]);
+  const [isSample, setIsSample] = useState(false);
 
   useEffect(() => {
     if (phase === 'done' && workCanvas.current && outCanvas.current) {
@@ -123,6 +126,7 @@ export default function Scan() {
     if (!file) return;
     setError(null);
     setPads([]);
+    setIsSample(false);
     try {
       const img = await loadImage(file);
       const canvas = toCanvas(img, MAX_SIDE);
@@ -136,7 +140,28 @@ export default function Scan() {
     }
   }
 
+  async function trySample() {
+    setError(null);
+    setPads([]);
+    try {
+      const blob = await fetch(SAMPLE_IMAGE).then((r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        return r.blob();
+      });
+      const img = await loadImage(blob);
+      const canvas = toCanvas(img, MAX_SIDE);
+      URL.revokeObjectURL(img.src);
+      workCanvas.current = canvas;
+      setPreview(canvas.toDataURL('image/jpeg', 0.9));
+      setIsSample(true);
+      setPhase('ready');
+    } catch {
+      setError('We could not load the sample strip. Please try again.');
+    }
+  }
+
   function reset() {
+    setIsSample(false);
     workCanvas.current = null;
     setPreview(null);
     setPads([]);
@@ -151,19 +176,29 @@ export default function Scan() {
     setError(null);
 
     const q = photoQuality(canvas);
-    if (q.brightness < MIN_BRIGHTNESS || q.sharpness < MIN_SHARPNESS) {
+    if (!isSample && (q.brightness < MIN_BRIGHTNESS || q.sharpness < MIN_SHARPNESS)) {
       setError(NOT_FOUND);
       return;
     }
 
     setPhase('loading');
     let data: DetectResponse;
-    try {
+    if (isSample) {
+      // Short pause so the sample feels like the real flow.
+      await new Promise((r) => setTimeout(r, 900));
+      data = SAMPLE_DETECTION;
+    } else try {
       const res = await fetch(DETECT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ image: preview.split(',')[1] }),
       });
+      // Static hosts (e.g. GitHub Pages) answer with an HTML error page, not JSON.
+      if (!(res.headers.get('content-type') ?? '').includes('application/json')) {
+        setError('Live scanning is not switched on for this preview yet. Tap Try a sample strip to see how it works.');
+        setPhase('ready');
+        return;
+      }
       if (!res.ok) throw new Error(String(res.status));
       data = (await res.json()) as DetectResponse;
     } catch {
@@ -220,7 +255,7 @@ export default function Scan() {
         };
       });
 
-    saveScan({
+    if (!isSample) saveScan({
       id: newId(),
       createdAt: new Date().toISOString(),
       model: data.model,
@@ -279,6 +314,10 @@ export default function Scan() {
                 Upload a photo
               </button>
             </div>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={trySample}>
+              <Flask size={18} weight="bold" aria-hidden />
+              Try a sample strip
+            </button>
             <ul className="flex flex-col gap-2 text-left">
               {[
                 'Read the strip at the time printed on the bottle',
@@ -317,6 +356,12 @@ export default function Scan() {
         )}
 
         {error && <InlineMessage>{error}</InlineMessage>}
+        {error && !isSample && phase === 'ready' && (
+          <button type="button" className="btn btn-secondary" onClick={trySample}>
+            <Flask size={20} weight="bold" aria-hidden />
+            Try a sample strip
+          </button>
+        )}
 
         {(phase === 'ready' || phase === 'loading') && (
           <div className="flex flex-col gap-3 sm:flex-row">
@@ -352,6 +397,12 @@ export default function Scan() {
 
         {phase === 'done' && (
           <section aria-live="polite" aria-label="Results" className="flex flex-col gap-4">
+            {isSample && (
+              <p className="flex items-start gap-2 rounded-2xl bg-surface-2 p-4 body-6 text-ink-2">
+                <Flask size={20} weight="bold" className="mt-0.5 shrink-0" aria-hidden />
+                Sample result. Pads found by our YOLO26 model on a real strip photo, colours read live on your phone. Not saved to history.
+              </p>
+            )}
             {pads.map((pad, i) => (
               <ResultCard key={pad.kind} pad={pad} delay={i * 80} />
             ))}
