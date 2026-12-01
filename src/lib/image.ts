@@ -98,3 +98,17 @@ export function photoQuality(source: HTMLCanvasElement) {
 
 export const MIN_BRIGHTNESS = 45;
 export const MIN_SHARPNESS = 8;
+
+/** Average of (1 minus luminance) over a square of half size r around (cx, cy). 0 is white, 1 is black. */
+export function darknessAt(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
+  const x0 = Math.max(0, Math.round(cx - r));
+  const y0 = Math.max(0, Math.round(cy - r));
+  const x1 = Math.min(ctx.canvas.width, Math.round(cx + r) + 1);
+  const y1 = Math.min(ctx.canvas.height, Math.round(cy + r) + 1);
+  const data = ctx.getImageData(x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0)).data;
+  let sum = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    sum += 1 - luminance([data[i], data[i + 1], data[i + 2]]);
+  }
+  return sum / (data.length / 4);
+}
