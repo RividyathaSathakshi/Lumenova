@@ -207,7 +207,7 @@ export default function Nearby() {
                   })
                 }
               >
-                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: CATEGORY_COLOUR[c.value] }} aria-hidden />
+                <span className="h-2.5 w-2.5 rounded-full ring-2 ring-white" style={{ backgroundColor: CATEGORY_COLOUR[c.value] }} aria-hidden />
                 {c.label}
               </button>
             ))}
@@ -237,9 +237,9 @@ export default function Nearby() {
       )}
 
       {center && (
-        <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <motion.div
-            className="h-[320px] overflow-hidden rounded-3xl shadow-soft sm:h-[420px] lg:sticky lg:top-8 lg:h-[560px]"
+            className="h-[320px] w-full min-w-0 overflow-hidden rounded-3xl shadow-soft sm:h-[420px] lg:sticky lg:top-8 lg:h-[560px]"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
           >
