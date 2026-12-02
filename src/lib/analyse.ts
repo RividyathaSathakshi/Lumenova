@@ -1,68 +1,65 @@
-import { matchColour, padKind, rgbToHex, type PadKind } from './colour';
-import { averageRgb } from './image';
-import type { DetectResponse, Prediction } from './api';
+import { converter } from 'culori';
+import { matchColour, type PadKind } from './colour';
+import type { Detection, UrineDetection } from './api';
 import type { Box, UrineReading } from './records';
 import { toneFor } from './urine';
 
-export type UrineAnalysis = {
-  readings: UrineReading[];
-  boxes: Box[];
-  foundStrip: boolean;
-};
+const toLab = converter('lab');
+
+export type UrineAnalysis = { readings: UrineReading[]; boxes: Box[] };
 
 /**
- * Turns detections into readings. For each glucose and ketone pad, the most
- * confident box is used, its centre 50% is averaged, and the colour is matched
- * against the chart with CIEDE2000.
+ * Representative colour of one pad region.
+ * 1. Use only the centre 50% of the detected box, away from pad edges and the strip.
+ * 2. Drop specular highlights (very light, nearly colourless pixels) and the darkest
+ *    10% (shadows and grain).
+ * 3. Average the RGB of what is left (a trimmed mean), then match in CIELAB.
  */
-export function analyseDetections(canvas: HTMLCanvasElement, data: DetectResponse): UrineAnalysis {
-  const reported = data.result.image;
-  const sx = reported?.width ? canvas.width / reported.width : 1;
-  const sy = reported?.height ? canvas.height / reported.height : 1;
-  const preds: Prediction[] = (data.result.predictions ?? []).map((p) => ({
-    ...p,
-    x: p.x * sx,
-    y: p.y * sy,
-    width: p.width * sx,
-    height: p.height * sy,
-  }));
-
-  const best = new Map<PadKind, Prediction>();
-  for (const p of preds) {
-    const kind = padKind(p.class);
-    if (!kind) continue;
-    const cur = best.get(kind);
-    if (!cur || p.confidence > cur.confidence) best.set(kind, p);
+export function padColour(ctx: CanvasRenderingContext2D, box: { x: number; y: number; w: number; h: number }) {
+  const W = ctx.canvas.width;
+  const H = ctx.canvas.height;
+  const x0 = Math.max(0, Math.floor((box.x + box.w * 0.25) * W));
+  const y0 = Math.max(0, Math.floor((box.y + box.h * 0.25) * H));
+  const x1 = Math.min(W, Math.ceil((box.x + box.w * 0.75) * W));
+  const y1 = Math.min(H, Math.ceil((box.y + box.h * 0.75) * H));
+  const data = ctx.getImageData(x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0)).data;
+  const px: { rgb: [number, number, number]; l: number }[] = [];
+  for (let i = 0; i < data.length; i += 4) {
+    const rgb: [number, number, number] = [data[i], data[i + 1], data[i + 2]];
+    const lab = toLab({ mode: 'rgb', r: rgb[0] / 255, g: rgb[1] / 255, b: rgb[2] / 255 })!;
+    const chroma = Math.hypot(lab.a ?? 0, lab.b ?? 0);
+    if (lab.l > 96 && chroma < 6) continue; // glare
+    px.push({ rgb, l: lab.l });
   }
+  if (!px.length) return null;
+  px.sort((a, b) => a.l - b.l);
+  const kept = px.slice(Math.floor(px.length * 0.1));
+  const mean = (k: 0 | 1 | 2) => kept.reduce((sum, p) => sum + p.rgb[k], 0) / kept.length;
+  return { rgb: [mean(0), mean(1), mean(2)] as [number, number, number], pixels: kept.length };
+}
 
+/** Turns the backend's real detections into readings, matching colours with Culori. */
+export function analyseDetections(canvas: HTMLCanvasElement, data: UrineDetection): UrineAnalysis {
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
-  const readings: UrineReading[] = (['glucose', 'ketone'] as PadKind[])
-    .filter((k) => best.has(k))
-    .map((kind) => {
-      const p = best.get(kind)!;
-      const w = p.width * 0.5;
-      const h = p.height * 0.5;
-      const rgb = averageRgb(ctx, p.x - w / 2, p.y - h / 2, w, h);
-      const match = matchColour(kind, rgb);
-      return {
-        key: kind,
-        level: match.level,
-        tone: toneFor(kind, match.level),
-        source: 'camera',
-        confidence: p.confidence,
-        sampleHex: rgbToHex(rgb),
-      };
+  const readings: UrineReading[] = [];
+  for (const kind of ['glucose', 'ketone'] as PadKind[]) {
+    const det: Detection | undefined = data.pads[kind];
+    if (!det) continue;
+    const colour = padColour(ctx, det.box);
+    if (!colour) continue;
+    const match = matchColour(kind, colour.rgb, colour.pixels);
+    readings.push({
+      key: kind,
+      level: match.matched_level,
+      tone: toneFor(kind, match.matched_level),
+      source: 'camera',
+      confidence: det.confidence,
+      sampleHex: match.sample_hex,
+      colour: match,
     });
-
-  const keep = preds.filter((p) => padKind(p.class) || p.class.toLowerCase().includes('strip'));
-  const boxes: Box[] = keep.map((p) => ({
-    x: (p.x - p.width / 2) / canvas.width,
-    y: (p.y - p.height / 2) / canvas.height,
-    w: p.width / canvas.width,
-    h: p.height / canvas.height,
-    label: p.class,
-    confidence: p.confidence,
-  }));
-
-  return { readings, boxes, foundStrip: preds.some((p) => p.class.toLowerCase().includes('strip')) };
+  }
+  const boxes: Box[] = data.detections
+    .filter((d) => /glucose|ketone|strip/i.test(d.label))
+    .map((d) => ({ ...d.box, label: d.label, confidence: d.confidence }));
+  return { readings, boxes };
 }

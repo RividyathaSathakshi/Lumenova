@@ -1,10 +1,11 @@
+# Netlify: static frontend plus the detect function. The full FastAPI backend (accounts,
+# records, Gemini) runs with Docker Compose; on Netlify those features report "not connected".
 [build]
   command = "npm run build"
   publish = "dist"
 
 [functions]
   directory = "netlify/functions"
-  node_bundler = "esbuild"
 
 [[redirects]]
   from = "/*"

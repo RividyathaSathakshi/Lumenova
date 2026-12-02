@@ -3,3 +3,10 @@ dist
 .env
 .netlify
 *.tsbuildinfo
+backend/.venv
+__pycache__
+*.pyc
+backend/*.db
+.pytest_cache
+ml-data/
+docker-compose.override.yml

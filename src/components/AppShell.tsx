@@ -16,10 +16,13 @@ import {
   NotebookPen,
   ScanLine,
   Settings,
+  UserRound,
   X,
   type LucideIcon,
 } from 'lucide-react';
 import { Logo } from './Logo';
+import { useSession } from '../lib/session';
+import { useSyncStatus } from '../lib/records';
 import { PageSkeleton } from './ui';
 
 type Item = { to: string; label: string; Icon: LucideIcon; end?: boolean };
@@ -116,6 +119,30 @@ export function PageTransition() {
   );
 }
 
+/** Sign in or account entry, plus where records are being saved. */
+function AccountLink({ onNavigate }: { onNavigate?: () => void }) {
+  const session = useSession();
+  const sync = useSyncStatus();
+  const where =
+    session.status === 'user'
+      ? session.user.consent_health_data
+        ? 'Saving to your account'
+        : 'Saving in this browser only'
+      : 'Saving in this browser only';
+  return (
+    <div className="border-t border-line/70 px-1 pt-4">
+      {session.status === 'user' ? (
+        <NavItem item={{ to: '/account', label: session.user.display_name || 'Account', Icon: UserRound }} onNavigate={onNavigate} />
+      ) : session.status === 'guest' ? (
+        <NavItem item={{ to: '/login', label: 'Sign in', Icon: UserRound }} onNavigate={onNavigate} />
+      ) : null}
+      <p className="px-3 pt-2 text-[11px] leading-relaxed text-ink-3" aria-live="polite">
+        {sync.error ? <span className="text-amber-700">{sync.error}</span> : `${where}. Not a diagnosis.`}
+      </p>
+    </div>
+  );
+}
+
 export function AppShell() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
@@ -150,9 +177,7 @@ export function AppShell() {
         <div className="mt-8 flex-1 overflow-y-auto">
           <NavList />
         </div>
-        <p className="px-3 pt-4 text-[11px] leading-relaxed text-ink-4">
-          Not a diagnosis. Records stay in this browser.
-        </p>
+        <AccountLink />
       </aside>
 
       {/* Mobile and tablet top bar */}
@@ -199,6 +224,9 @@ export function AppShell() {
               </div>
               <div className="mt-6">
                 <NavList onNavigate={() => setOpen(false)} />
+              </div>
+              <div className="mt-4">
+                <AccountLink onNavigate={() => setOpen(false)} />
               </div>
             </motion.div>
           </>

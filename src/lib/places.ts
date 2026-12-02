@@ -1,4 +1,4 @@
-export type PlaceCategory = 'clinic' | 'lab' | 'pharmacy';
+export type PlaceCategory = 'hospital' | 'clinic' | 'lab' | 'pharmacy';
 
 export type Place = {
   id: string;
@@ -15,6 +15,7 @@ export type Place = {
 };
 
 export const CATEGORY_COLOUR: Record<PlaceCategory, string> = {
+  hospital: '#A2384B',
   clinic: '#6F5CB2',
   lab: '#3F7A50',
   pharmacy: '#B0761F',
@@ -60,7 +61,7 @@ function categorise(t: Record<string, string>): { category: PlaceCategory; kind:
   if (t.healthcare === 'laboratory' || /laborator|diagnostic/i.test(t.name ?? '')) return { category: 'lab', kind: 'Diagnostic laboratory' };
   if (t.amenity === 'pharmacy' || t.healthcare === 'pharmacy' || t.shop === 'chemist')
     return { category: 'pharmacy', kind: t.shop === 'chemist' ? 'Medical store' : 'Pharmacy' };
-  if (t.amenity === 'hospital' || t.healthcare === 'hospital') return { category: 'clinic', kind: 'Hospital' };
+  if (t.amenity === 'hospital' || t.healthcare === 'hospital') return { category: 'hospital', kind: 'Hospital' };
   if (t.amenity === 'clinic' || t.healthcare === 'clinic' || t.healthcare === 'centre') return { category: 'clinic', kind: 'Clinic' };
   if (t.amenity === 'doctors' || t.healthcare === 'doctor') return { category: 'clinic', kind: 'Doctor' };
   return null;

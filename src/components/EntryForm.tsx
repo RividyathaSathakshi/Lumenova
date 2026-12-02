@@ -55,6 +55,7 @@ export function EntryForm({
   const [glasses, setGlasses] = useState(initial?.kind === 'hydration' ? String(initial.glasses) : '');
   const [mood, setMood] = useState(initial?.kind === 'mood' ? initial.mood : 3);
   const [stress, setStress] = useState(initial?.kind === 'mood' ? initial.stress : 3);
+  const [energy, setEnergy] = useState(initial?.kind === 'mood' ? (initial.energy ?? 3) : 3);
   const [minutes, setMinutes] = useState(initial?.kind === 'activity' ? String(initial.minutes) : '');
   const [activity, setActivity] = useState(initial?.kind === 'activity' ? initial.activity : 'Walking');
   const [text, setText] = useState(initial?.kind === 'note' ? initial.text : '');
@@ -85,7 +86,7 @@ export function EntryForm({
         entry = { ...base, kind, glasses: num(glasses) };
         break;
       case 'mood':
-        entry = { ...base, kind, mood, stress };
+        entry = { ...base, kind, mood, stress, energy };
         break;
       case 'activity':
         if (!(num(minutes) > 0 && num(minutes) <= 1440)) return setError('Enter active minutes greater than 0.');
@@ -191,6 +192,7 @@ export function EntryForm({
         <>
           <Scale label="Mood" value={mood} onChange={setMood} low="Low" high="Good" />
           <Scale label="Stress" value={stress} onChange={setStress} low="Calm" high="High" />
+          <Scale label="Energy" value={energy} onChange={setEnergy} low="Drained" high="Energetic" />
         </>
       )}
 

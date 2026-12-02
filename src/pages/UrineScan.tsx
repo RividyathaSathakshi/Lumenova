@@ -14,8 +14,8 @@ import {
   StepIndicator,
   type PhotoInputsHandle,
 } from '../components/scan/ScanParts';
-import { assessQuality, loadImage, QUALITY_MESSAGES, snapshot, toCanvas, type QualityIssue } from '../lib/image';
-import { detect, NotConnectedError, type DetectResponse } from '../lib/api';
+import { assessQuality, loadImage, photoQuality, QUALITY_MESSAGES, snapshot, toCanvas, type QualityIssue } from '../lib/image';
+import { analyseUrine, ApiError, NotConnectedError, type UrineDetection } from '../lib/api';
 import { analyseDetections } from '../lib/analyse';
 import { newId, saveRecord, type UrineRecord } from '../lib/records';
 import { SAMPLE_DETECTION, SAMPLE_IMAGE } from '../lib/sample';
@@ -34,7 +34,7 @@ export default function UrineScan() {
   const [camera, setCamera] = useState(false);
   const [preview, setPreview] = useState('');
   const [issues, setIssues] = useState<QualityIssue[]>([]);
-  const [error, setError] = useState<{ text: string; notConnected?: boolean } | null>(null);
+  const [error, setError] = useState<{ text: string; notConnected?: boolean; manual?: boolean } | null>(null);
   const [isSample, setIsSample] = useState(false);
   const [progress, setProgress] = useState(0);
 
@@ -72,14 +72,15 @@ export default function UrineScan() {
     setProgress(0);
     const timer = window.setInterval(() => setProgress((p) => Math.min(p + 1, ANALYSE_STEPS.length - 1)), 900);
 
-    let data: DetectResponse;
+    let data: UrineDetection;
     try {
       if (isSample) {
         await new Promise((r) => setTimeout(r, 2200));
         data = SAMPLE_DETECTION;
       } else {
         // Keep the progress animation readable even when the reply is fast.
-        [data] = await Promise.all([detect(preview.split(',')[1]), new Promise((r) => setTimeout(r, 1200))]);
+        const blob = await (await fetch(preview)).blob();
+        [data] = await Promise.all([analyseUrine(blob), new Promise((r) => setTimeout(r, 1200))]);
       }
     } catch (e) {
       window.clearInterval(timer);
@@ -89,8 +90,13 @@ export default function UrineScan() {
           text: 'Live strip analysis is not connected on this site yet, so new photos cannot be read here. You can still try the sample strip or enter your reading manually.',
           notConnected: true,
         });
+      } else if (e instanceof ApiError && e.code === 'roboflow_not_configured') {
+        setError({
+          text: 'The Lumenova server is running, but strip detection is not configured yet (no Roboflow API key). You can try the sample strip or enter your reading manually.',
+          notConnected: true,
+        });
       } else {
-        setError({ text: 'We could not reach the analysis service. Check your connection and try again.' });
+        setError({ text: e instanceof ApiError ? e.message : 'We could not reach the analysis service. Check your connection and try again.' });
       }
       return;
     }
@@ -100,16 +106,26 @@ export default function UrineScan() {
     const result = analyseDetections(canvas, data);
     if (result.readings.length === 0) {
       setStep('review');
-      setError({ text: NOT_FOUND });
+      const low = Object.values(data.low_confidence_pads ?? {});
+      setError({
+        text: low.length
+          ? `The model was not sure it found the pads (best detection confidence ${Math.round(Math.max(...low) * 100)}%, needed ${Math.round((data.min_pad_confidence ?? 0.5) * 100)}%). Retake the photo in good light on a plain white background, or enter your reading manually.`
+          : `${NOT_FOUND} You can also enter your reading manually.`,
+        manual: true,
+      });
       return;
     }
+    const q = photoQuality(canvas);
 
     const record: UrineRecord = {
       id: isSample ? 'sample' : newId(),
       type: 'urine',
       method: 'camera',
       createdAt: new Date().toISOString(),
-      model: data.model,
+      model: data.model.fallback_used ? `${data.model.used} (backup model)` : data.model.used ?? data.model.id,
+      quality: isSample
+        ? undefined
+        : data.quality ?? { width: canvas.width, height: canvas.height, brightness: Math.round(q.brightness * 10) / 10, sharpness: Math.round(q.sharpness * 10) / 10, clipped_share: Math.round(q.clippedShare * 1000) / 1000, issues },
       image: snapshot(canvas, 640, 0.75),
       boxes: result.boxes,
       readings: result.readings,
@@ -218,11 +234,13 @@ export default function UrineScan() {
                 <Notice
                   kind="warning"
                   action={
-                    error.notConnected ? (
+                    error.notConnected || error.manual ? (
                       <div className="flex flex-wrap gap-2">
-                        <button type="button" className="btn btn-secondary btn-sm" onClick={trySample}>
-                          Try the sample
-                        </button>
+                        {error.notConnected && (
+                          <button type="button" className="btn btn-secondary btn-sm" onClick={trySample}>
+                            Try the sample
+                          </button>
+                        )}
                         <Link to="/scan/manual" className="btn btn-secondary btn-sm">
                           Enter manually
                         </Link>

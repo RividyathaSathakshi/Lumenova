@@ -7,7 +7,7 @@ import { clearRecords, storageAvailable, useRecords } from '../lib/records';
 import { clearJournal, useJournal } from '../lib/journal';
 import { exportJournalCsv } from '../lib/export';
 import { exportCsv } from '../lib/export';
-import { DETECT_URL } from '../lib/api';
+import { ServerStatus } from '../components/ServerStatus';
 
 function Block({ id, icon, title, children }: { id?: string; icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
@@ -104,17 +104,29 @@ export default function Settings() {
           </li>
         </ul>
         <p className="text-xs text-ink-3">
-          Ovulation photos and all colour analysis are processed on your phone. Server functions are expected at{' '}
-          <code className="rounded bg-lavender-50 px-1">{DETECT_URL.replace('/detect', '')}</code>; on hosts without them,
-          live strip analysis and Ask Lumenova show a not connected message instead of made up results.
+          Ovulation photos and pad colour matching (Culori, CIELAB and CIEDE2000) are processed on your device. Where a
+          service is not connected, Lumenova says so instead of showing made up results.
         </p>
+        <div className="rounded-2xl bg-lavender-50/70 p-4">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-4">Live status</p>
+          <ServerStatus />
+        </div>
       </Block>
 
       <Block icon={<Cpu size={18} aria-hidden />} title="How the analysis works">
         <p>
-          <strong>Detection:</strong> the <code>lumenova-strips/1</code> YOLO26s model, trained on 567 labelled strip
-          photos, finds the glucose, ketone and strip regions. Roboflow reports a mAP50 of 98.1% on its validation set.
-          That measures how well pads are located, not how accurate a health reading is.
+          <strong>Detection:</strong> our own YOLO26s model (<code>sathakshi2-gmail-com/lumenova-strips-1-yolo26s-t1</code>,
+          Roboflow project lumenova-strips, version 1) finds the strip and the glucose and ketone pads. It was trained with
+          transfer learning on 513 strip photos combined from public Roboflow and Kaggle datasets (duplicates removed,
+          labels reduced to strip, glucose and ketone), split 70/20/10 and augmented three times. If it fails, the public
+          model <code>urine-test-strips-main/24</code> is used as a backup and the result says so.
+        </p>
+        <p>
+          On the 53 held out test photos, Roboflow's evaluation reports mAP50 98.1% and mAP50-95 75.8%; precision and
+          recall are 100% and 100% for glucose and 100% and 96.3% for ketone. These numbers measure how well the pads are
+          located, not how accurate a health reading is. Most training photos come from one source, so photos taken with
+          other phones or in different light may do worse. Pads found with less than 50% confidence are not read; you are
+          asked to retake the photo or enter the reading manually.
         </p>
         <p>
           <strong>Colour:</strong> the centre half of each pad is averaged and compared with a reference chart using the
