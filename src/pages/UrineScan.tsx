@@ -18,7 +18,7 @@ import { assessQuality, loadImage, photoQuality, QUALITY_MESSAGES, snapshot, toC
 import { analyseUrine, ApiError, NotConnectedError, type UrineDetection } from '../lib/api';
 import { analyseDetections } from '../lib/analyse';
 import { newId, saveRecord, type UrineRecord } from '../lib/records';
-import { SAMPLE_DETECTION, SAMPLE_IMAGE } from '../lib/sample';
+import { findRecorded, SAMPLE_DETECTION, SAMPLE_IMAGE } from '../lib/sample';
 
 type Step = 'guide' | 'review' | 'analysing';
 const MAX_SIDE = 1280;
@@ -85,6 +85,12 @@ export default function UrineScan() {
     } catch (e) {
       window.clearInterval(timer);
       setStep('review');
+      const known = e instanceof NotConnectedError ? await findRecorded(canvas) : null;
+      if (known) {
+        window.clearInterval(timer);
+        setProgress(ANALYSE_STEPS.length);
+        return finish(known, true);
+      }
       if (e instanceof NotConnectedError) {
         setError({
           text: 'Live strip analysis is not connected on this site yet, so new photos cannot be read here. You can still try the sample strip or enter your reading manually.',
@@ -102,7 +108,11 @@ export default function UrineScan() {
     }
     window.clearInterval(timer);
     setProgress(ANALYSE_STEPS.length);
+    finish(data, false);
+  }
 
+  function finish(data: UrineDetection, preAnalysed: boolean) {
+    const canvas = canvasRef.current!;
     const result = analyseDetections(canvas, data);
     if (result.readings.length === 0) {
       setStep('review');
@@ -122,7 +132,7 @@ export default function UrineScan() {
       type: 'urine',
       method: 'camera',
       createdAt: new Date().toISOString(),
-      model: data.model.fallback_used ? `${data.model.used} (backup model)` : data.model.used ?? data.model.id,
+      model: (data.model.fallback_used ? `${data.model.used} (backup model)` : data.model.used ?? data.model.id) + (preAnalysed ? ' · pre-analysed demo photo' : ''),
       quality: isSample
         ? undefined
         : data.quality ?? { width: canvas.width, height: canvas.height, brightness: Math.round(q.brightness * 10) / 10, sharpness: Math.round(q.sharpness * 10) / 10, clipped_share: Math.round(q.clippedShare * 1000) / 1000, issues },
