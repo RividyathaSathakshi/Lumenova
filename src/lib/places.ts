@@ -23,7 +23,12 @@ export const CATEGORY_COLOUR: Record<PlaceCategory, string> = {
 
 export type Coords = { lat: number; lon: number; label?: string };
 
-const OVERPASS = 'https://overpass-api.de/api/interpreter';
+// Public Overpass servers are often busy, so try mirrors in turn.
+const OVERPASS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+];
 const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
 
 export function haversineKm(a: Coords, b: Coords) {
@@ -86,13 +91,21 @@ nwr${around}["amenity"~"^(clinic|doctors|hospital|pharmacy)$"];
 nwr${around}["healthcare"~"^(clinic|doctor|centre|hospital|laboratory|pharmacy)$"];
 nwr${around}["shop"="chemist"];
 );out center tags 150;`;
-  const res = await fetch(OVERPASS, {
-    method: 'POST',
-    body: new URLSearchParams({ data: query }),
-    signal,
-  });
-  if (!res.ok) throw new Error(res.status === 429 ? 'busy' : 'overpass');
-  const data = (await res.json()) as { elements: OsmElement[] };
+  let data: { elements: OsmElement[] } | null = null;
+  let busy = false;
+  for (const url of OVERPASS) {
+    try {
+      const res = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: query }), signal });
+      if (res.ok) {
+        data = await res.json();
+        break;
+      }
+      busy ||= res.status === 429 || res.status === 504;
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') throw e;
+    }
+  }
+  if (!data) throw new Error(busy ? 'busy' : 'overpass');
   const seen = new Set<string>();
   const places: Place[] = [];
   for (const el of data.elements ?? []) {
