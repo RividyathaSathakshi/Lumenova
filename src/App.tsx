@@ -25,6 +25,7 @@ const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
 const ResetPassword = lazy(() => import('./pages/auth/ResetPassword'));
 const Account = lazy(() => import('./pages/auth/Account'));
 const Compare = lazy(() => import('./pages/Compare'));
+const ModelInfo = lazy(() => import('./pages/ModelInfo'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 export default function App() {
@@ -52,6 +53,7 @@ export default function App() {
           <Route path="reset-password" element={<ResetPassword />} />
           <Route path="account" element={<Account />} />
           <Route path="compare/:id" element={<Compare />} />
+          <Route path="model" element={<ModelInfo />} />
           <Route path="nearby" element={<Nearby />} />
           <Route path="ask" element={<Ask />} />
           <Route path="settings" element={<Settings />} />
