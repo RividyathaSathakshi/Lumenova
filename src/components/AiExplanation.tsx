@@ -24,7 +24,7 @@ export function AiExplanation({ record, isSample }: { record: LumenovaRecord; is
   const [local, setLocal] = useState<Explanation | undefined>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const exp = local ?? record.explanation;
+  const exp = local ?? record.explanation ?? offlineExplanation(record);
   const measurements = measurementsFor(record);
 
   async function run() {
@@ -63,7 +63,7 @@ export function AiExplanation({ record, isSample }: { record: LumenovaRecord; is
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="ai-title" className="flex items-center gap-2 text-base font-semibold">
-          <Sparkles size={18} className="text-lavender-600" aria-hidden /> AI explanation
+          <Sparkles size={18} className="text-lavender-600" aria-hidden /> What this means
         </h2>
         <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-ink-3">Generated text, not a measurement</span>
       </div>
