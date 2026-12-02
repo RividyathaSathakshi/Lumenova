@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   CalendarDays,
   ChartLine,
+  Cpu,
   ClipboardPen,
   Droplets,
   Leaf,
@@ -39,6 +40,7 @@ export const NAV: { items: Item[]; scan: Item[]; rest: Item[] } = {
   ],
   rest: [
     { to: '/insights', label: 'Insights & Trends', Icon: ChartLine },
+    { to: '/model', label: 'Our AI model', Icon: Cpu },
     { to: '/calendar', label: 'Health Calendar', Icon: CalendarDays },
     { to: '/lifestyle', label: 'Lifestyle', Icon: Leaf },
     { to: '/records', label: 'My Records', Icon: NotebookPen },
