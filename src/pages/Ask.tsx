@@ -3,8 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUp, Bot, Languages, RotateCcw, ShieldCheck, User } from 'lucide-react';
 import { Notice, PageHeader, Segmented } from '../components/ui';
-import { ApiError, chat, NotConnectedError, type ChatMessage, type Language } from '../lib/api';
+import { ApiError, chat, NotConnectedError, OfflineError, type ChatMessage, type Language } from '../lib/api';
 import { syncsToAccount, useSession } from '../lib/session';
+import { guideAnswer } from '../lib/guide';
 import { getRecord, useRecords } from '../lib/records';
 import { recordPlainText } from '../lib/summary';
 import { formatDateTime } from '../lib/format';
@@ -146,7 +147,12 @@ export default function Ask() {
       setMessages((m) => [...m, { role: 'model', text: res.reply }]);
     } catch (e) {
       if ((e as Error).name === 'AbortError') return;
-      if (e instanceof NotConnectedError || (e instanceof ApiError && e.code === 'gemini_not_configured')) {
+      if (e instanceof NotConnectedError || e instanceof OfflineError || (e instanceof ApiError && e.code === 'gemini_not_configured')) {
+        // No AI on this site: answer from the fixed, reviewed Lumenova guide instead.
+        setMessages((m) => [...m, { role: 'model', text: guideAnswer(q) + '\n\nAnswer from the built in Lumenova guide, not AI.' }]);
+        return;
+      }
+      if (false) {
         setError({
           text: 'Ask Lumenova is not connected on this site yet. It needs the Lumenova server with a Gemini API key. Your question has not been answered by anyone, and no reply has been made up.',
           notConnected: true,

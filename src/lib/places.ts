@@ -105,7 +105,12 @@ nwr${around}["shop"="chemist"];
       if ((e as Error).name === 'AbortError') throw e;
     }
   }
-  if (!data) throw new Error(busy ? 'busy' : 'overpass');
+  if (!data) {
+    // Overpass unavailable: fall back to OpenStreetMap Nominatim search in the same area.
+    const fallback = await nominatimPlaces(at, radiusKm, signal).catch(() => null);
+    if (fallback?.length) return fallback;
+    throw new Error(busy ? 'busy' : 'overpass');
+  }
   const seen = new Set<string>();
   const places: Place[] = [];
   for (const el of data.elements ?? []) {
@@ -140,4 +145,49 @@ export function directionsUrl(p: Place) {
 
 export function osmUrl(p: Place) {
   return `https://www.openstreetmap.org/${p.id}`;
+}
+
+const NOMINATIM_QUERIES: { q: string; category: PlaceCategory; kind: string }[] = [
+  { q: 'hospital', category: 'hospital', kind: 'Hospital' },
+  { q: 'clinic', category: 'clinic', kind: 'Clinic' },
+  { q: 'doctors', category: 'clinic', kind: 'Doctor' },
+  { q: 'pharmacy', category: 'pharmacy', kind: 'Pharmacy' },
+  { q: 'diagnostic laboratory', category: 'lab', kind: 'Diagnostic laboratory' },
+];
+
+type NominatimHit = { osm_type: string; osm_id: number; lat: string; lon: string; name?: string; display_name: string; type?: string; extratags?: Record<string, string> };
+
+async function nominatimPlaces(at: Coords, radiusKm: number, signal?: AbortSignal): Promise<Place[]> {
+  const dLat = radiusKm / 111;
+  const dLon = radiusKm / (111 * Math.cos((at.lat * Math.PI) / 180));
+  const viewbox = [at.lon - dLon, at.lat + dLat, at.lon + dLon, at.lat - dLat].join(',');
+  const out: Place[] = [];
+  const seen = new Set<string>();
+  for (const { q, category, kind } of NOMINATIM_QUERIES) {
+    const params = new URLSearchParams({ format: 'jsonv2', limit: '30', bounded: '1', viewbox, q, extratags: '1' });
+    const res = await fetch(`${NOMINATIM}?${params}`, { signal, headers: { Accept: 'application/json' } });
+    if (!res.ok) continue;
+    for (const h of (await res.json()) as NominatimHit[]) {
+      const id = `${h.osm_type}/${h.osm_id}`;
+      if (seen.has(id) || !h.name) continue;
+      seen.add(id);
+      const lat = Number(h.lat);
+      const lon = Number(h.lon);
+      const t = h.extratags ?? {};
+      out.push({
+        id,
+        name: h.name,
+        category,
+        kind,
+        lat,
+        lon,
+        distanceKm: haversineKm(at, { lat, lon }),
+        address: h.display_name.split(',').slice(1, 4).join(',').trim() || undefined,
+        phone: t.phone ?? t['contact:phone'],
+        website: t.website ?? t['contact:website'],
+        openingHours: t.opening_hours,
+      });
+    }
+  }
+  return out.filter((p) => p.distanceKm <= radiusKm * 1.2).sort((a, b) => a.distanceKm - b.distanceKm);
 }
