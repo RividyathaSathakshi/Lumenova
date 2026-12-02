@@ -5,6 +5,7 @@ import { ApiError, explain, NotConnectedError, type Explanation, type Measuremen
 import { updateRecord, type LumenovaRecord } from '../lib/records';
 import { PARAM_BY_KEY } from '../lib/urine';
 import { Notice } from './ui';
+import { offlineExplanation } from '../lib/explainOffline';
 
 /** The exact measured values sent to Gemini. Nothing else about the user is included. */
 export function measurementsFor(r: LumenovaRecord): Measurement[] {
@@ -38,10 +39,12 @@ export function AiExplanation({ record, isSample }: { record: LumenovaRecord; is
       setLocal(e);
       if (!isSample) updateRecord(record.id, { explanation: e } as Partial<LumenovaRecord>);
     } catch (e) {
+      if (e instanceof NotConnectedError || (e instanceof ApiError && e.code !== 'rate_limited')) {
+        setLocal(offlineExplanation(record));
+        return;
+      }
       setError(
-        e instanceof NotConnectedError || (e instanceof ApiError && e.code === 'gemini_not_configured')
-          ? 'AI explanations are not connected on this site (no Gemini API key on the server). The measured results above are unaffected.'
-          : e instanceof ApiError
+        e instanceof ApiError
             ? e.message
             : 'The AI explanation could not be created.',
       );

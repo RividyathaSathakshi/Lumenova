@@ -36,7 +36,7 @@ class Settings:
 
     # Gemini. The model id is configurable because model names change over time.
     gemini_api_key: str = field(default_factory=lambda: os.getenv("GEMINI_API_KEY", ""))
-    gemini_model: str = field(default_factory=lambda: os.getenv("GEMINI_MODEL", "gemini-2.5-flash"))
+    gemini_model: str = field(default_factory=lambda: os.getenv("GEMINI_MODEL", "gemini-3-flash-preview"))
     gemini_url: str = field(
         default_factory=lambda: os.getenv("GEMINI_URL", "https://generativelanguage.googleapis.com/v1beta")
     )
