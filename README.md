@@ -13,12 +13,12 @@ cycles and lifestyle.
 Browser (React + Vite + TypeScript + Tailwind)
    │  camera / upload, quality checks, Culori colour matching (CIELAB, CIEDE2000), OPK line measurement
    ▼
-frontend container: nginx ── serves the app, proxies /api ──▶ backend container: FastAPI
+Vite frontend ── /api ──▶ FastAPI backend (optional)
                                                                │  auth, records, journal, analysis, chat,
                                                                │  comparison, Swagger UI at /api/docs
                                                                ├──▶ Roboflow hosted inference (our YOLO26s, backup urine-test-strips-main/24)
                                                                ├──▶ Google Gemini (explanations, chatbot)
-                                                               └──▶ db container: PostgreSQL (persistent volume)
+                                                               └──▶ SQLite (default) or PostgreSQL via DATABASE_URL
 ```
 
 There is no separate ML container: inference runs on Roboflow's hosted API and no local weights are
@@ -42,55 +42,7 @@ backend image. No GPU is needed.
    history directly below, an optional manual correction, and an optional **separate** Gemini explanation that
    is checked so it cannot add values that were not measured.
 
-## Run with Docker (Windows PowerShell)
-
-Requirements: Docker Desktop with Compose v2.
-
-```powershell
-git clone https://github.com/RividyathaSathakshi/Lumenova.git
-cd Lumenova
-Copy-Item .env.example .env
-notepad .env        # set POSTGRES_PASSWORD, and ROBOFLOW_API_KEY / GEMINI_API_KEY if you have them
-
-docker compose config --quiet
-docker compose build
-docker compose up -d
-docker compose ps   # all three services should be "healthy"
-
-Invoke-RestMethod http://localhost:8080/api/health
-Start-Process http://localhost:8080          # the app
-Start-Process http://localhost:8080/api/docs # Swagger UI
-```
-
-Without API keys the app still runs: strip detection and AI features answer "not configured" instead of
-showing made up results, and everything else works.
-
-| Task | Command |
-| --- | --- |
-| Logs | `docker compose logs -f backend` |
-| Stop (keep data) | `docker compose down` |
-| Delete all data | `docker compose down -v` |
-| Rebuild after changes | `docker compose up -d --build` |
-| Docker Hub rate limit | add `NGINX_IMAGE=mirror.gcr.io/library/nginx:1.27-alpine` to `.env` |
-| Behind a TLS inspecting proxy | build with a secret: `docker compose build` reads an optional `extra_ca` secret, see `backend/Dockerfile` |
-
-### Environment variables
-
-| Name | Required | Purpose |
-| --- | --- | --- |
-| `POSTGRES_PASSWORD` | yes | Database password |
-| `ROBOFLOW_API_KEY` | for detection | Roboflow private key (server only) |
-| `ROBOFLOW_MODEL` | no | Model id, default `sathakshi2-gmail-com/lumenova-strips-1-yolo26s-t1` |
-| `ROBOFLOW_FALLBACK_MODEL` | no | Backup if ours fails, default `urine-test-strips-main/24`; empty disables |
-| `MIN_PAD_CONFIDENCE` | no | Pads below this detection confidence are not read (default 0.5) |
-| `GEMINI_API_KEY` | for AI | Google AI Studio key (server only) |
-| `GEMINI_MODEL` | no | Default `gemini-2.5-flash`; confirm against Google's current model list |
-| `SMTP_HOST`, `SMTP_FROM`, ... | for password reset | Without SMTP, reset requests say email is not configured |
-| `PUBLIC_URL`, `CORS_ORIGINS`, `COOKIE_SECURE` | production | Use https and `COOKIE_SECURE=true` |
-
-Secrets live only in `.env` (ignored by git and `.dockerignore`) and are passed to containers at runtime.
-
-## Develop without Docker (PowerShell)
+## Run locally (PowerShell)
 
 ```powershell
 cd backend
