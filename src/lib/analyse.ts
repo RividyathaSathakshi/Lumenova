@@ -13,7 +13,7 @@ export type UrineAnalysis = { readings: UrineReading[]; boxes: Box[] };
  * 1. Use only the centre 50% of the detected box, away from pad edges and the strip.
  * 2. Drop specular highlights (very light, nearly colourless pixels) and the darkest
  *    10% (shadows and grain).
- * 3. Take the per channel median of what is left, which resists remaining outliers.
+ * 3. Average the RGB of what is left (a trimmed mean), then match in CIELAB.
  */
 export function padColour(ctx: CanvasRenderingContext2D, box: { x: number; y: number; w: number; h: number }) {
   const W = ctx.canvas.width;
@@ -34,11 +34,8 @@ export function padColour(ctx: CanvasRenderingContext2D, box: { x: number; y: nu
   if (!px.length) return null;
   px.sort((a, b) => a.l - b.l);
   const kept = px.slice(Math.floor(px.length * 0.1));
-  const median = (k: 0 | 1 | 2) => {
-    const v = kept.map((p) => p.rgb[k]).sort((a, b) => a - b);
-    return v[Math.floor(v.length / 2)];
-  };
-  return { rgb: [median(0), median(1), median(2)] as [number, number, number], pixels: kept.length };
+  const mean = (k: 0 | 1 | 2) => kept.reduce((sum, p) => sum + p.rgb[k], 0) / kept.length;
+  return { rgb: [mean(0), mean(1), mean(2)] as [number, number, number], pixels: kept.length };
 }
 
 /** Turns the backend's real detections into readings, matching colours with Culori. */

@@ -1,6 +1,8 @@
 # Lumenova model improvement workflow
 
-The live model is `lumenova-strips/1` (YOLO26s on Roboflow, classes `glucose`, `ketone`, `strip`).
+The live model is `sathakshi2-gmail-com/lumenova-strips-1-yolo26s-t1` (YOLO26s, Roboflow project
+`lumenova-strips` version 1, classes `strip`, `glucose`, `ketone`). Roboflow's evaluation on the 53 test
+images: mAP50 98.1%, mAP50-95 75.8%. Backup if it fails: `urine-test-strips-main/24` (public, not ours).
 The camera reads **only** the glucose and ketone pads. Other pads stay manual until a model is
 trained, evaluated and approved for them.
 

@@ -20,7 +20,16 @@ class Settings:
 
     # Roboflow hosted inference
     roboflow_api_key: str = field(default_factory=lambda: os.getenv("ROBOFLOW_API_KEY", ""))
-    roboflow_model: str = field(default_factory=lambda: os.getenv("ROBOFLOW_MODEL", "lumenova-strips/1"))
+    # Our YOLO26s model (Roboflow project lumenova-strips, version 1; classes strip, glucose, ketone).
+    roboflow_model: str = field(
+        default_factory=lambda: os.getenv("ROBOFLOW_MODEL", "sathakshi2-gmail-com/lumenova-strips-1-yolo26s-t1")
+    )
+    # Public backup used only when our model fails. Empty disables it.
+    roboflow_fallback_model: str = field(
+        default_factory=lambda: os.getenv("ROBOFLOW_FALLBACK_MODEL", "urine-test-strips-main/24")
+    )
+    # Pads found below this detection confidence are treated as not found (retake or enter manually).
+    min_pad_confidence: float = field(default_factory=lambda: float(os.getenv("MIN_PAD_CONFIDENCE", "0.5")))
     roboflow_url: str = field(default_factory=lambda: os.getenv("ROBOFLOW_URL", "https://serverless.roboflow.com"))
     roboflow_timeout: float = field(default_factory=lambda: float(os.getenv("ROBOFLOW_TIMEOUT", "20")))
     roboflow_confidence: float = field(default_factory=lambda: float(os.getenv("ROBOFLOW_CONFIDENCE", "0.4")))

@@ -41,15 +41,12 @@ class Detection:
 
 def model_info() -> dict:
     s = get_settings()
-    project, _, version = s.roboflow_model.partition("/")
-    return {"id": s.roboflow_model, "project": project, "version": version, "configured": s.roboflow_configured}
+    return {"id": s.roboflow_model, "fallback": s.roboflow_fallback_model or None, "configured": s.roboflow_configured}
 
 
-def infer(jpeg_base64: str, width: int, height: int) -> tuple[list[Detection], dict]:
+def _call(model: str, jpeg_base64: str, width: int, height: int) -> tuple[list[Detection], dict]:
     s = get_settings()
-    if not s.roboflow_configured:
-        raise AppError(503, "roboflow_not_configured", "Strip detection is not configured on this server (ROBOFLOW_API_KEY).")
-    url = f"{s.roboflow_url.rstrip('/')}/{s.roboflow_model}"
+    url = f"{s.roboflow_url.rstrip('/')}/{model}"
     try:
         with httpx.Client(timeout=s.roboflow_timeout, transport=_transport) as client:
             res = client.post(
@@ -68,7 +65,7 @@ def infer(jpeg_base64: str, width: int, height: int) -> tuple[list[Detection], d
     if res.status_code == 429:
         raise AppError(429, "roboflow_rate_limited", "The detection model is busy. Please wait a moment and try again.")
     if res.status_code >= 400:
-        log.warning("Roboflow returned %s", res.status_code)
+        log.warning("Roboflow returned %s for %s", res.status_code, model)
         raise AppError(502, "roboflow_error", "The detection model returned an error.")
 
     data = res.json()
@@ -96,5 +93,22 @@ def infer(jpeg_base64: str, width: int, height: int) -> tuple[list[Detection], d
         except (KeyError, TypeError, ValueError):
             continue
     resolved = (data.get("resolved_model") or {}).get("model_id")
-    meta = {"requested": s.roboflow_model, "resolved": resolved, "inference_id": data.get("inference_id")}
-    return out, meta
+    return out, {"used": model, "resolved": resolved, "inference_id": data.get("inference_id")}
+
+
+def infer(jpeg_base64: str, width: int, height: int) -> tuple[list[Detection], dict]:
+    """Our model first. If it fails (error, timeout, bad response), the public backup model
+    is tried once, and the response says which one answered."""
+    s = get_settings()
+    if not s.roboflow_configured:
+        raise AppError(503, "roboflow_not_configured", "Strip detection is not configured on this server (ROBOFLOW_API_KEY).")
+    try:
+        dets, meta = _call(s.roboflow_model, jpeg_base64, width, height)
+        return dets, {**meta, "fallback_used": False}
+    except AppError as primary:
+        # A rejected key fails the same way for both models, so do not retry it.
+        if not s.roboflow_fallback_model or primary.code == "roboflow_auth":
+            raise
+        log.warning("Primary model failed (%s), trying the backup model", primary.code)
+        dets, meta = _call(s.roboflow_fallback_model, jpeg_base64, width, height)
+        return dets, {**meta, "fallback_used": True, "primary_error": primary.code}

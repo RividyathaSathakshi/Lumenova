@@ -78,19 +78,63 @@ export type ImageQuality = { width: number; height: number; brightness: number; 
 export type UrineDetection = {
   image_sha256: string;
   image: { width: number; height: number };
-  quality: ImageQuality;
-  model: { id: string; version: string; resolved?: string | null; inference_id?: string | null };
+  /** Measured by the FastAPI backend; null from the Netlify function (measured in the browser instead). */
+  quality: ImageQuality | null;
+  model: {
+    id: string;
+    used?: string;
+    resolved?: string | null;
+    inference_id?: string | null;
+    fallback?: string | null;
+    fallback_used?: boolean;
+    primary_error?: string;
+  };
   detections: Detection[];
   pads: Partial<Record<'glucose' | 'ketone', Detection>>;
   supported_parameters: string[];
   unsupported_parameters: string[];
-  status: 'ok' | 'no_pads';
+  status: 'ok' | 'no_pads' | 'low_confidence';
+  min_pad_confidence?: number;
+  low_confidence_pads?: Partial<Record<'glucose' | 'ketone', number>>;
+  missing_pads?: string[];
 };
 
-export function analyseUrine(image: Blob, signal?: AbortSignal) {
+/** Netlify deployments: same detection through netlify/functions/detect.ts. */
+async function analyseUrineNetlify(image: Blob, signal?: AbortSignal) {
+  const b64 = await new Promise<string>((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(',')[1] ?? '');
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(image);
+  });
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}/.netlify/functions/detect`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: b64 }),
+      signal,
+    });
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') throw e;
+    throw new OfflineError();
+  }
+  if (!(res.headers.get('content-type') ?? '').includes('application/json')) throw new NotConnectedError();
+  const data = await res.json();
+  if (!res.ok) throw new ApiError(res.status, data?.error?.code ?? 'error', data?.error?.message ?? 'Detection failed.');
+  return data as UrineDetection;
+}
+
+/** FastAPI backend first; if this site has none, the Netlify function. */
+export async function analyseUrine(image: Blob, signal?: AbortSignal) {
   const form = new FormData();
   form.append('file', image, 'strip.jpg');
-  return request<UrineDetection>('/analysis/urine', { method: 'POST', form, signal });
+  try {
+    return await request<UrineDetection>('/analysis/urine', { method: 'POST', form, signal });
+  } catch (e) {
+    if (e instanceof NotConnectedError) return analyseUrineNetlify(image, signal);
+    throw e;
+  }
 }
 
 export type Language = 'en' | 'kn' | 'hi';

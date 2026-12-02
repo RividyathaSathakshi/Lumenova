@@ -6,7 +6,8 @@ from .conftest import register
 def test_health(client):
     r = client.get("/api/health").json()
     assert r["status"] == "ok" and r["database"] == "ok"
-    assert r["model"]["id"] == "lumenova-strips/1" and r["model"]["configured"] is False
+    assert r["model"]["id"] == "sathakshi2-gmail-com/lumenova-strips-1-yolo26s-t1" and r["model"]["configured"] is False
+    assert r["model"]["fallback"] == "urine-test-strips-main/24"
     assert r["gemini"]["configured"] is False
 
 

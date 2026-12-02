@@ -16,7 +16,7 @@ Browser (React + Vite + TypeScript + Tailwind)
 frontend container: nginx ── serves the app, proxies /api ──▶ backend container: FastAPI
                                                                │  auth, records, journal, analysis, chat,
                                                                │  comparison, Swagger UI at /api/docs
-                                                               ├──▶ Roboflow hosted inference (YOLO26s, lumenova-strips/1)
+                                                               ├──▶ Roboflow hosted inference (our YOLO26s, backup urine-test-strips-main/24)
                                                                ├──▶ Google Gemini (explanations, chatbot)
                                                                └──▶ db container: PostgreSQL (persistent volume)
 ```
@@ -30,7 +30,9 @@ backend image. No GPU is needed.
 1. Photo from the live camera (with a positioning frame) or an upload.
 2. On device checks for darkness, glare (clipped highlights) and blur (variance of the Laplacian).
 3. `POST /api/analysis/urine`: the backend validates and resizes the image, measures quality again, and sends
-   it to the Roboflow model. It returns the model's real boxes, labels and confidences, the model version, and
+   it to our Roboflow YOLO26s model (`sathakshi2-gmail-com/lumenova-strips-1-yolo26s-t1`), falling back to
+   `urine-test-strips-main/24` only if ours fails. Pads below 50% detection confidence are not read; the app asks
+   for a retake or manual entry. It returns the model's real boxes, labels and confidences, the model version, and
    which parameters are supported (glucose, ketone) and unsupported (the other eight, entered manually).
 4. In the browser, each detected pad's centre is sampled, glare and the darkest 10% are dropped, the median
    colour is converted to CIELAB with **Culori**, and the nearest level in the reference chart is chosen by
@@ -78,7 +80,9 @@ showing made up results, and everything else works.
 | --- | --- | --- |
 | `POSTGRES_PASSWORD` | yes | Database password |
 | `ROBOFLOW_API_KEY` | for detection | Roboflow private key (server only) |
-| `ROBOFLOW_MODEL` | no | Model id, default `lumenova-strips/1` |
+| `ROBOFLOW_MODEL` | no | Model id, default `sathakshi2-gmail-com/lumenova-strips-1-yolo26s-t1` |
+| `ROBOFLOW_FALLBACK_MODEL` | no | Backup if ours fails, default `urine-test-strips-main/24`; empty disables |
+| `MIN_PAD_CONFIDENCE` | no | Pads below this detection confidence are not read (default 0.5) |
 | `GEMINI_API_KEY` | for AI | Google AI Studio key (server only) |
 | `GEMINI_MODEL` | no | Default `gemini-2.5-flash`; confirm against Google's current model list |
 | `SMTP_HOST`, `SMTP_FROM`, ... | for password reset | Without SMTP, reset requests say email is not configured |

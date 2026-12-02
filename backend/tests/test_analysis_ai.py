@@ -35,12 +35,13 @@ def test_urine_with_recorded_model_output(make_client, sample_jpeg, recorded_rob
 
     roboflow.set_transport(mock_transport(handler))
     r = c.post("/api/analysis/urine", files={"file": ("s.jpg", sample_jpeg, "image/jpeg")}).json()
-    assert "serverless.roboflow.com/lumenova-strips/1" in seen["url"]
+    assert "serverless.roboflow.com/sathakshi2-gmail-com/lumenova-strips-1-yolo26s-t1" in seen["url"]
     assert r["status"] == "ok" and set(r["pads"]) == {"glucose", "ketone"}
     g = r["pads"]["glucose"]
     assert abs(g["confidence"] - 0.8416) < 1e-3
     assert abs(g["box"]["x"] - (747 - 45) / 3024) < 1e-6 and abs(g["box"]["w"] - 90 / 3024) < 1e-6
     assert r["model"]["resolved"] == "sathakshi2-gmail-com/lumenova-strips-1-yolo26s-t1"
+    assert r["model"]["fallback_used"] is False and r["missing_pads"] == []
     assert "protein" in r["unsupported_parameters"] and r["supported_parameters"] == ["glucose", "ketone"]
     assert "test-key" not in json.dumps(r)
 
@@ -136,3 +137,43 @@ def test_chat_shares_only_own_selected_records(make_client):
     assert "Ovulation test 2026-11-21: Rising" in seen["system"]
     bad = {"messages": [{"role": "model", "text": "hi"}]}
     assert c.post("/api/chat", json=bad).status_code == 422
+
+
+def test_fallback_model_used_when_ours_fails(make_client, sample_jpeg):
+    c = make_client(ROBOFLOW_API_KEY="k")
+    calls = []
+    backup = {"image": {"width": 960, "height": 1280}, "predictions": [
+        {"x": 230, "y": 765, "width": 28, "height": 25, "confidence": 0.78, "class": "Glucose"},
+        {"x": 330, "y": 728, "width": 30, "height": 27, "confidence": 0.83, "class": "Ketone"},
+        {"x": 400, "y": 700, "width": 30, "height": 27, "confidence": 0.85, "class": "Protein"}]}
+
+    def handler(req):
+        calls.append(req.url.path)
+        return httpx.Response(500) if "lumenova-strips" in req.url.path else httpx.Response(200, json=backup)
+
+    roboflow.set_transport(mock_transport(handler))
+    r = c.post("/api/analysis/urine", files={"file": ("s.jpg", sample_jpeg, "image/jpeg")}).json()
+    assert calls == ["/sathakshi2-gmail-com/lumenova-strips-1-yolo26s-t1", "/urine-test-strips-main/24"]
+    assert r["model"]["fallback_used"] is True and r["model"]["used"] == "urine-test-strips-main/24"
+    assert r["model"]["primary_error"] == "roboflow_error"
+    assert set(r["pads"]) == {"glucose", "ketone"}  # Protein is never turned into a reading
+
+
+def test_rejected_key_is_not_retried_on_backup(make_client, sample_jpeg):
+    c = make_client(ROBOFLOW_API_KEY="bad")
+    calls = []
+    roboflow.set_transport(mock_transport(lambda req: (calls.append(1), httpx.Response(401))[1]))
+    assert c.post("/api/analysis/urine", files={"file": ("s.jpg", sample_jpeg, "image/jpeg")}).json()["error"]["code"] == "roboflow_auth"
+    assert len(calls) == 1
+
+
+def test_low_confidence_pads_are_not_read(make_client, sample_jpeg, recorded_roboflow):
+    c = make_client(ROBOFLOW_API_KEY="k")
+    weak = dict(recorded_roboflow, predictions=[dict(p, confidence=0.3) if p["class"] == "ketone" else p for p in recorded_roboflow["predictions"]])
+    roboflow.set_transport(mock_transport(lambda req: httpx.Response(200, json=weak)))
+    r = c.post("/api/analysis/urine", files={"file": ("s.jpg", sample_jpeg, "image/jpeg")}).json()
+    assert set(r["pads"]) == {"glucose"} and r["missing_pads"] == ["ketone"]
+    assert r["low_confidence_pads"] == {"ketone": 0.3} and r["status"] == "ok"
+    only_weak = dict(recorded_roboflow, predictions=[dict(p, confidence=0.2) for p in recorded_roboflow["predictions"]])
+    roboflow.set_transport(mock_transport(lambda req: httpx.Response(200, json=only_weak)))
+    assert c.post("/api/analysis/urine", files={"file": ("s.jpg", sample_jpeg, "image/jpeg")}).json()["status"] == "low_confidence"
