@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tech Avishkar 3.0</title>
+<meta name="claude:search" content="Event website for Tech Avishkar 3.0, a national level 24-hour hackathon at ATME College of Engineering, Mysuru. Visitors read the domains, dates, prizes and fee, then register through a linked form and pay by UPI QR or bank transfer. Black and gold poster-style landing page with a circuit illustration, countdown and contact list.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,600;0,800;1,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, confident event poster — a night of building, gold on black.
+   IDEA: the hackathon banner itself: a glowing circuit-brain lit in gold.
+   PICTURE: SVG circuit head with traces running out to nodes, gently pulsing.
+   COLOUR and TYPE: event black, banner gold #ffb800, white; Exo 2 italic display, Inter body.
+   LAYOUT: full-bleed bands — hero, domains, details, register, pay, contact, footer. */
+:root{color-scheme:dark;--bg:#0b0b0c;--bg2:#141416;--ink:#f4f2ec;--mute:#b3aea2;--gold:#ffb800;--gold2:#ffd766;--line:#2a2824}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--gold2)}
+h1,h2,h3{font-family:"Exo 2",Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,44px);font-weight:800;font-style:italic;margin-bottom:24px}
+h3{font-size:20px;font-weight:600}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:rgba(11,11,12,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);flex-wrap:wrap}
+.brand{font:800 italic 20px "Exo 2",sans-serif;color:var(--ink);text-decoration:none;margin-right:auto}
+.brand span{color:var(--gold)}
+nav .links{display:flex;gap:18px;flex-wrap:wrap}
+nav .links a{color:var(--mute);text-decoration:none;font-size:15px}
+nav .links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 24px;border-radius:999px;background:var(--gold);color:#111;font-weight:600;text-decoration:none;border:0;cursor:pointer;font-size:16px}
+.btn:hover{background:var(--gold2)}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--gold)}
+nav .btn{min-height:40px;padding:0 18px;font-size:15px}
+.hero{background:radial-gradient(ellipse 70% 80% at 75% 45%,#3a2a00 0%,transparent 60%),var(--bg);border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
+.kicker{display:inline-block;border:1.5px solid var(--gold);color:var(--gold2);border-radius:999px;padding:4px 16px;font:600 italic 15px "Exo 2",sans-serif;margin-bottom:20px}
+.hero h1{font-size:clamp(52px,8vw,104px);font-weight:800;font-style:italic;letter-spacing:-.01em}
+.hero h1 b{display:block;color:var(--gold);background:linear-gradient(180deg,#ffe38a,#ffb800 55%,#c98500);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero p.lead{font-size:18px;color:var(--mute);max-width:34em;margin:20px 0 26px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 26px;margin:0 0 28px;padding:0;list-style:none}
+.facts li{font-weight:600}.facts small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.art{position:relative;aspect-ratio:1/1;max-height:520px;width:100%}
+.art svg{width:100%;height:100%}
+.pulse{animation:p 2.6s ease-in-out infinite}
+@keyframes p{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}html{scroll-behavior:auto}}
+.count{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap}
+.count div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;text-align:center;min-width:76px}
+.count b{display:block;font:800 26px "Exo 2",sans-serif;color:var(--gold)}
+.count span{font-size:13px;color:var(--mute)}
+.count-note{font-size:14px;color:var(--mute);margin-top:8px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:24px}
+.card svg{width:44px;height:44px;margin-bottom:14px}
+.card p{color:var(--mute);margin:8px 0 0;font-size:15px}
+.alt{background:var(--bg2)}
+.alt .card{background:var(--bg)}
+.details{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 24px}
+dt{color:var(--mute)}dd{margin:0;font-weight:600}
+.prize{font:800 italic clamp(40px,6vw,64px) "Exo 2",sans-serif;color:var(--gold)}
+ul.obj{padding-left:20px;margin:12px 0 0}ul.obj li{margin-bottom:8px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:s;margin-bottom:32px}
+.steps .card::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--gold);color:#111;font:800 18px "Exo 2",sans-serif;margin-bottom:14px}
+.reg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center;background:linear-gradient(120deg,#2b2000,#141416 60%);border:1px solid #4a3a10;border-radius:20px;padding:clamp(24px,4vw,40px)}
+.reg img{width:180px;height:180px;background:#fff;border-radius:12px;padding:8px;display:block}
+.reg .cap{font-size:13px;color:var(--mute);text-align:center;margin-top:6px}
+.pay{display:grid;grid-template-columns:auto minmax(0,1fr);gap:40px;align-items:start}
+.pay img{width:260px;max-width:100%;border-radius:14px;display:block;background:#fff}
+.bank{font-size:17px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+.row span:first-child{color:var(--mute);width:9em}
+.row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.copy{margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:8px;min-height:36px;padding:0 12px;cursor:pointer;font-size:14px}
+.copy:hover{border-color:var(--gold)}
+.people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.people a{white-space:nowrap}
+.logos{background:#fff;padding:24px max(5vw,16px)}
+.logos img{display:block;max-width:900px;width:100%;margin:0 auto}
+footer{padding:32px max(5vw,16px);color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;gap:16px 32px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:900px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.people,.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.hero .wrap,.details,.pay,.reg{grid-template-columns:minmax(0,1fr)}.art{max-width:360px;margin:0 auto;order:-1}nav .links{display:none}.reg img{margin:0 auto}}
+@media(max-width:480px){.grid4{grid-template-columns:minmax(0,1fr)}.row span:first-child{width:auto}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#top">TECH <span>AVISHKAR 3.0</span></a>
+  <div class="links"><a href="#domains">Domains</a><a href="#details">Details</a><a href="#register">Register</a><a href="#pay">Payment</a><a href="#contact">Contact</a></div>
+  <a class="btn" href="https://tally.so/r/9NWeKV">Register</a>
+</div></nav>
+
+<header class="hero band" id="top"><div class="wrap">
+  <div>
+    <span class="kicker">National level · 24 hours hackathon</span>
+    <h1>Tech <b>Avishkar 3.0</b></h1>
+    <p class="lead">Twenty-four hours to build something that matters. Bring a team of 3–4, pick a domain, and turn an idea into a working solution at ATME College of Engineering, Mysuru.</p>
+    <ul class="facts">
+      <li><small>Dates</small>17–18 December 2026</li>
+      <li><small>Team size</small>3–4 members</li>
+      <li><small>Fee</small>₹799 per team</li>
+      <li><small>Prizes</small>Up to ₹50K + internship</li>
+    </ul>
+    <div class="cta"><a class="btn" href="https://tally.so/r/9NWeKV">Register your team</a><a class="btn ghost" href="#domains">See domains</a></div>
+    <div class="count" id="count" aria-live="polite"></div>
+    <div class="count-note" id="countNote">Registration closes 14 December 2026</div>
+  </div>
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 400 400">
+      <defs>
+        <radialGradient id="g" cx=".45" cy=".45"><stop offset="0" stop-color="#ffe38a"/><stop offset=".55" stop-color="#ffb800"/><stop offset="1" stop-color="#8a5a00"/></radialGradient>
+        <filter id="glow"><feGaussianBlur stdDeviation="6"/></filter>
+      </defs>
+      <circle cx="200" cy="200" r="150" fill="#ffb800" opacity=".08"/>
+      <g id="traces" fill="none" stroke="#ffb800" stroke-width="3" stroke-linecap="round"></g>
+      <path d="M120 300 C 90 260, 80 200, 100 150 C 120 95, 175 70, 225 80 C 275 90, 305 130, 305 175 L 320 205 L 303 212 L 308 240 C 300 262, 280 268, 260 266 L 255 300 Z" fill="url(#g)" opacity=".18" filter="url(#glow)"/>
+      <path d="M120 300 C 90 260, 80 200, 100 150 C 120 95, 175 70, 225 80 C 275 90, 305 130, 305 175 L 320 205 L 303 212 L 308 240 C 300 262, 280 268, 260 266 L 255 300" fill="none" stroke="url(#g)" stroke-width="5" stroke-linejoin="round"/>
+      <g fill="none" stroke="url(#g)" stroke-width="3">
+        <circle cx="195" cy="175" r="46"/><circle cx="195" cy="175" r="30"/><circle cx="195" cy="175" r="14" fill="#ffb800"/>
+        <path d="M150 130 h-20 v40 M240 130 h22 v-20 M150 220 h-24 v30 M240 220 h30 v34 M195 129 v-30 M195 221 v40"/>
+      </g>
+      <g id="nodes"></g>
+    </svg>
+  </div>
+</div></header>
+
+<section class="band" id="domains"><div class="wrap">
+  <h2>Domains</h2>
+  <p style="color:var(--mute);margin:-12px 0 28px">Themes are selected in consultation with IET.</p>
+  <div class="grid4" id="domGrid"></div>
+</div></section>
+
+<section class="band alt" id="details"><div class="wrap details">
+  <div>
+    <h2>Event details</h2>
+    <dl>
+      <dt>Date</dt><dd>17th &amp; 18th December 2026</dd>
+      <dt>Venue</dt><dd>ATME College of Engineering, Mysuru</dd>
+      <dt>Participants</dt><dd>UG and PG students</dd>
+      <dt>Team size</dt><dd>3 – 4 members</dd>
+      <dt>Registration fee</dt><dd>₹799 per team</dd>
+      <dt>Last date</dt><dd>14th December 2026</dd>
+      <dt>In association with</dt><dd>Student Branch of IET, IEEE Student Branch (STB35744) and OQAS</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <div class="prize">₹50K</div>
+    <p style="margin:0 0 18px;color:var(--ink);font-weight:600">Cash prizes up to ₹50,000 &amp; internship opportunities</p>
+    <h3>Objective</h3>
+    <ul class="obj">
+      <li>To foster innovation and creativity among students</li>
+      <li>To provide hands-on experience in solving real-world challenges</li>
+      <li>To encourage teamwork, collaboration and technical skill development</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band" id="register"><div class="wrap">
+  <h2>How to register</h2>
+  <div class="steps">
+    <div class="card"><h3>Pick your team</h3><p>3 to 4 members. One team leader fills the form for everyone.</p></div>
+    <div class="card"><h3>Pay ₹799</h3><p>Scan the UPI QR or transfer to the bank account below, and save the screenshot.</p></div>
+    <div class="card"><h3>Fill the form</h3><p>Enter team and member details, choose a domain and upload the payment screenshot.</p></div>
+  </div>
+  <div class="reg">
+    <div>
+      <h3 style="font-size:clamp(24px,3vw,32px);font-style:italic;font-weight:800">Registration is open</h3>
+      <p style="color:var(--mute);margin:10px 0 20px">Closes on 14th December 2026. Join the WhatsApp group after registering for updates and problem statements.</p>
+      <div class="cta"><a class="btn" href="https://tally.so/r/9NWeKV">Open registration form</a><a class="btn ghost" href="https://chat.whatsapp.com/I9UiAsLbREE2XMUAhHO4PN">Join WhatsApp group</a></div>
+    </div>
+    <div><img src="assets/tech-avishkar-form-qr.png" alt="QR code linking to the registration form"><div class="cap">Scan to register</div></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="pay"><div class="wrap">
+  <h2>Payment</h2>
+  <div class="pay">
+    <img src="assets/ieee-payment-qr-card.png" alt="IEEE payment QR code, ATME College of Engineering, TID 62918979">
+    <div class="bank">
+      <p style="margin-top:0;color:var(--mute)">Pay ₹799 per team using GPay, PhonePe, BHIM, Paytm or any UPI app, or by bank transfer.</p>
+      <div id="bankRows"></div>
+      <p id="copyMsg" style="color:var(--gold2);min-height:1.6em;font-size:14px" aria-live="polite"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="contact"><div class="wrap">
+  <h2>Contact</h2>
+  <div class="people" id="people"></div>
+  <p style="margin-top:28px">Instagram: <b>@techavishkar_3.0</b> &nbsp;·&nbsp; Email: <a href="mailto:techavishkar.3.0@gmail.com">techavishkar.3.0@gmail.com</a></p>
+</div></section>
+
+<div class="logos"><img src="assets/logos-white-v2.png" alt="ATME College of Engineering, QS I-Gauge Gold, NAAC A+, NBA, OWASP, IET, ATME IEEE, IEEE Mysore Subsection, IEEE Bangalore Section"></div>
+
+<footer><div class="wrap">
+  <span>© 2026 Tech Avishkar 3.0 · ATME College of Engineering, 13th Km, Mysore–Kanakapura–Bangalore Road, Mysore 570 028</span>
+  <span>Department of CSE (AIML), CSE (DS), CSD &amp; CSE (CY)</span>
+</div></footer>
+
+<script>
+{
+const ic=p=>`<svg viewBox="0 0 48 48" fill="none" stroke="#ffb800" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const doms=[
+ ['AI &amp; ML','Artificial intelligence and machine learning solutions.',ic('<rect x="12" y="12" width="24" height="24" rx="4"/><path d="M18 30l4-12 4 12M20 26h4M30 18v12M18 6v6M30 6v6M18 36v6M30 36v6M6 18h6M6 30h6M36 18h6M36 30h6"/>')],
+ ['Internet of Things','Connected devices, sensors and smart systems.',ic('<circle cx="24" cy="30" r="4"/><path d="M14 20a14 14 0 0 1 20 0M8 14a22 22 0 0 1 32 0M24 34v8M16 42h16"/>')],
+ ['Open Innovation','AIML, IoT &amp; Cyber Security, and solutions to real-world interdisciplinary challenges.',ic('<path d="M24 6a12 12 0 0 0-7 21.7V32h14v-4.3A12 12 0 0 0 24 6zM18 38h12M20 43h8"/>')],
+ ['Internship Specified Statements','Problem statements set by internship partners.',ic('<rect x="6" y="10" width="36" height="24" rx="3"/><path d="M20 18l-4 4 4 4M28 18l4 4-4 4M16 40h16M24 34v6"/>')]
+];
+document.getElementById('domGrid').innerHTML=doms.map(d=>`<div class="card">${d[2]}<h3>${d[0]}</h3><p>${d[1]}</p></div>`).join('');
+
+const bank=[['Account No','99999912121206'],['Account Name','ATME COLLEGE OF ENGINEERING IEEE'],['IFSC','HDFC0000065'],['Amount','₹799 per team']];
+document.getElementById('bankRows').innerHTML=bank.map((b,i)=>`<div class="row"><span>${b[0]}</span><b>${b[1]}</b>${i<3?`<button class="copy" data-v="${b[1]}">Copy</button>`:''}</div>`).join('');
+document.getElementById('bankRows').addEventListener('click',async e=>{
+  const b=e.target.closest('.copy');if(!b)return;
+  const m=document.getElementById('copyMsg');
+  try{await navigator.clipboard.writeText(b.dataset.v);m.textContent='Copied '+b.dataset.v}catch(_){m.textContent='Could not copy, please select the text instead'}
+});
+
+const ppl=[['Varsha A','+91 82176 61196','+918217661196'],['Punyashree N','+91 99807 82370','+919980782370'],['Thanushree R','+91 63660 22764','+916366022764']];
+document.getElementById('people').innerHTML=ppl.map(p=>`<div class="card"><h3>${p[0]}</h3><p><a href="tel:${p[2]}">${p[1]}</a></p></div>`).join('');
+
+// circuit traces radiating from the head
+const tr=document.getElementById('traces'),nd=document.getElementById('nodes');let t='',n='';
+const pts=[[100,150,40,120],[96,190,30,190],[104,235,44,262],[130,110,90,60],[175,82,160,30],[230,80,250,26],[280,105,330,70],[300,150,360,140],[310,230,370,250]];
+pts.forEach(([x1,y1,x2,y2],i)=>{const mx=(x1+x2)/2;t+=`<path d="M${x1} ${y1} L${mx} ${y1} L${mx} ${y2} L${x2} ${y2}" opacity=".7"/>`;n+=`<circle class="pulse" style="animation-delay:${i*.28}s" cx="${x2}" cy="${y2}" r="6" fill="#ffd766"/>`});
+tr.innerHTML=t;nd.innerHTML=n;
+
+// countdown to registration close (14 Dec 2026, end of day IST)
+const end=new Date('2026-12-14T23:59:59+05:30').getTime(),ev=new Date('2026-12-17T09:00:00+05:30').getTime();
+const c=document.getElementById('count'),note=document.getElementById('countNote');
+const tick=()=>{const now=Date.now();let target=end;
+  if(now>end){target=ev;note.textContent=now>ev?'Tech Avishkar 3.0 is here — 17–18 December 2026':'Registration closed. Event starts 17 December 2026'}
+  let s=Math.max(0,Math.floor((target-now)/1000));
+  if(now>ev){c.innerHTML='';return}
+  const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);s%=60;
+  c.innerHTML=[[d,'days'],[h,'hours'],[m,'mins'],[s,'secs']].map(x=>`<div><b>${String(x[0]).padStart(2,'0')}</b><span>${x[1]}</span></div>`).join('')};
+tick();setInterval(tick,1000);
+}
+</script>
+</body>
+</html>
